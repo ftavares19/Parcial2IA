@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía visual Parcial 2 IA</title>
+<meta name="claude:search" content="Guía de estudio visual de la segunda parte de Inteligencia Artificial: Monte Carlo, diferencias temporales, Q-learning, Dyna-Q, minimax, expectimax, funciones de evaluación y poda alfa-beta. Incluye corridas a mano dibujadas como grafos y árboles que se recorren paso a paso, y una explicación del obligatorio Acrobot y Connect Four con preguntas de defensa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday study guide, patient and clear, for someone starting from zero
+   IDEA an engineering datasheet / lab notebook: each concept is a panel with its mechanism drawn
+   PICTURE the course map as two tracks (aprendizaje por refuerzo / juegos), then each algorithm drawn as a graph or tree you can step through
+   COLOUR white ground, cobalt title strip, pale cobalt zones; MAX cobalt, MIN red, AZAR violet
+   TYPE Space Grotesk for titles, Inter for text, JetBrains Mono for code and sums
+   LAYOUT cobalt strip with title + map; sticky section links; text beside its drawing, stacking under 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--mute:light-dark(#4a5268,#a3acc4);
+--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#c9d3f2,#26325a);--co:light-dark(#1240e0,#6f8dff);
+--strip:#1240e0;--min:light-dark(#d4213d,#ff6b81);--ch:light-dark(#7a3ad8,#b58cff);--ok:light-dark(#0b7a55,#4fd3a0);
+--leaf:light-dark(#ffffff,#0f1528);--code:light-dark(#f5f7ff,#0e1430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);margin:0 0 12px}
+h2{font-size:clamp(28px,3.4vw,38px);margin:0 0 14px}
+h3{font-size:21px;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--co)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.top{background:var(--strip);color:#fff}
+.top p{color:#dfe6ff;font-size:17px}
+.top .map{margin-top:22px;background:#0d33b8;border-radius:14px;padding:12px}
+.top svg text{fill:#fff}
+nav.links{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:thin}
+nav.links a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;padding:6px 10px;border-radius:8px}
+nav.links a:hover,nav.links a:focus-visible{background:var(--zone);outline:none}
+nav.links a.ob{color:var(--co)}
+section{border-bottom:1px solid var(--line)}
+section.z{background:var(--zone)}
+.part{font-family:"Space Grotesk";font-weight:600;color:var(--co);font-size:15px;margin-bottom:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+section.z .box{background:var(--bg)}
+.key{border-left:4px solid var(--co);background:var(--zone);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+section.z .key{background:var(--bg)}
+.warn{border-left-color:var(--min)}
+.key b:first-child{display:block;font-family:"Space Grotesk";font-size:15px;margin-bottom:2px}
+.f{font-family:"JetBrains Mono",monospace;font-size:15px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre;line-height:1.55;margin:10px 0}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+figure{margin:14px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+svg{display:block;max-width:100%;height:auto}
+svg text{font-family:Inter,sans-serif;fill:var(--ink)}
+.wide svg{min-width:620px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-family:"Space Grotesk";font-weight:600;background:var(--zone)}
+section.z th{background:var(--bg)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.win td{font-weight:700;color:var(--co)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--co);background:var(--bg);color:var(--co);cursor:pointer}
+button:hover{background:var(--zone)}
+button:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+button.on{background:var(--co);color:#fff}
+.say{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:72px;font-size:15.5px}
+.say b{color:var(--co)}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.2em;gap:10px;align-items:center;font-size:14.5px}
+.bar .t{height:18px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--co);border-radius:4px}
+.bar.best .t i{background:var(--ok)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 5em}.bar .t{grid-column:1/-1;order:3}}
+details.q{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg)}
+details.q summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style-position:inside}
+details.q div{padding:0 16px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:6px 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:3px 0}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="in">
+<h1>Inteligencia Artificial, parte 2: guía visual desde cero</h1>
+<p>Todo el temario de las clases 8 y 9 explicado con dibujos, corridas a mano que podés avanzar paso a paso, y el obligatorio (Acrobot + Connect Four) desmenuzado para la defensa del 14/12.</p>
+<div class="map scroll wide">
+<svg viewBox="0 0 1000 250" role="img" aria-label="Mapa del curso: dos caminos. Aprendizaje por refuerzo: Monte Carlo, alfa-MC, TD, Q-learning, Dyna-Q. Juegos: Minimax, Expectimax, Expectiminimax, función de evaluación, poda alfa-beta.">
+<defs><marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#fff"/></marker></defs>
+<text x="16" y="34" font-size="16" font-weight="700" font-family="Space Grotesk">Clase 8 · aprender jugando (sin conocer el ambiente)</text>
+<g font-size="14" font-weight="600">
+<rect x="16" y="50" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="96" y="76" text-anchor="middle">Monte Carlo</text><text x="96" y="95" text-anchor="middle" font-size="12" font-weight="400">promediar episodios</text>
+<rect x="216" y="50" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="296" y="76" text-anchor="middle">α-Monte Carlo</text><text x="296" y="95" text-anchor="middle" font-size="12" font-weight="400">promedio con pasito α</text>
+<rect x="416" y="50" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="496" y="76" text-anchor="middle">TD(0)</text><text x="496" y="95" text-anchor="middle" font-size="12" font-weight="400">actualizar en cada paso</text>
+<rect x="616" y="50" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="696" y="76" text-anchor="middle">Q-learning</text><text x="696" y="95" text-anchor="middle" font-size="12" font-weight="400">aprender la mejor acción</text>
+<rect x="816" y="50" width="168" height="56" rx="10" fill="#fff" stroke="#fff"/><text x="900" y="76" text-anchor="middle" fill="#1240e0" style="fill:#1240e0">Dyna-Q</text><text x="900" y="95" text-anchor="middle" font-size="12" font-weight="400" style="fill:#1240e0">obligatorio: Acrobot</text>
+</g>
+<g stroke="#fff" stroke-width="2" marker-end="url(#ma)"><line x1="178" y1="78" x2="212" y2="78"/><line x1="378" y1="78" x2="412" y2="78"/><line x1="578" y1="78" x2="612" y2="78"/><line x1="778" y1="78" x2="812" y2="78"/></g>
+<text x="16" y="158" font-size="16" font-weight="700" font-family="Space Grotesk">Clase 9 · jugar contra un rival (conocemos las reglas)</text>
+<g font-size="14" font-weight="600">
+<rect x="16" y="174" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="96" y="200" text-anchor="middle">Minimax</text><text x="96" y="219" text-anchor="middle" font-size="12" font-weight="400">rival perfecto</text>
+<rect x="216" y="174" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="296" y="200" text-anchor="middle">Expectimax</text><text x="296" y="219" text-anchor="middle" font-size="12" font-weight="400">rival al azar</text>
+<rect x="416" y="174" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="496" y="200" text-anchor="middle">Expectiminimax</text><text x="496" y="219" text-anchor="middle" font-size="12" font-weight="400">rival + dados</text>
+<rect x="616" y="174" width="160" height="56" rx="10" fill="#fff" fill-opacity=".14" stroke="#fff"/><text x="696" y="200" text-anchor="middle">Función de evaluación</text><text x="696" y="219" text-anchor="middle" font-size="12" font-weight="400">cortar el árbol</text>
+<rect x="816" y="174" width="168" height="56" rx="10" fill="#fff" stroke="#fff"/><text x="900" y="200" text-anchor="middle" style="fill:#1240e0">Poda alfa-beta</text><text x="900" y="219" text-anchor="middle" font-size="12" font-weight="400" style="fill:#1240e0">obligatorio: Connect Four</text>
+</g>
+<g stroke="#fff" stroke-width="2" marker-end="url(#ma)"><line x1="178" y1="202" x2="212" y2="202"/><line x1="378" y1="202" x2="412" y2="202"/><line x1="578" y1="202" x2="612" y2="202"/><line x1="778" y1="202" x2="812" y2="202"/></g>
+</svg>
+</div>
+</div>
+</header>
+
+<nav class="links" aria-label="Secciones">
+<a href="#base">Vocabulario</a><a href="#mc">Monte Carlo</a><a href="#mcmc">Estimar el MDP</a><a href="#td">α-MC y TD</a><a href="#ql">Q-learning</a><a href="#dyna">Dyna-Q</a><a href="#juegos">Juegos</a><a href="#minimax">Minimax</a><a href="#expecti">Expectimax</a><a href="#eval">Evaluación</a><a href="#alfabeta">Alfa-beta</a><a class="ob" href="#acrobat">Obligatorio: Acrobot</a><a class="ob" href="#counter">Obligatorio: Connect Four</a><a class="ob" href="#defensa">Defensa</a><a href="#formulas">Fórmulas</a>
+</nav>
+
+<!-- ============ VOCABULARIO ============ -->
+<section id="base" class="band"><div class="in">
+<div class="part">Antes de empezar</div>
+<h2>El vocabulario mínimo: agente, estado, recompensa, V y Q</h2>
+<div class="two">
+<div>
+<p>Toda la parte de aprendizaje es este dibujo repetido miles de veces: un <b>agente</b> está en un <b>estado s</b>, elige una <b>acción a</b>, y el <b>ambiente</b> le devuelve una <b>recompensa r</b> (un número: positivo es bueno, negativo es malo) y el <b>estado nuevo s'</b>.</p>
+<p>Una corrida completa, de principio a fin, es un <b>episodio</b>. Se escribe en fila:</p>
+<div class="f">s0, a0, r1, s1, a1, r2, s2, …, sT</div>
+<p>Se lee "en s0 hice a0, gané r1 y caí en s1; en s1 hice a1, gané r2…". Fijate que la recompensa lleva el índice del paso <i>siguiente</i>.</p>
+</div>
+<figure>
+<svg viewBox="0 0 460 250" role="img" aria-label="Ciclo agente ambiente: el agente manda una acción, el ambiente devuelve recompensa y nuevo estado.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="85" width="140" height="80" rx="14" fill="var(--zone)" stroke="var(--co)" stroke-width="2"/>
+<text x="90" y="122" text-anchor="middle" font-weight="700" font-size="17">Agente</text><text x="90" y="144" text-anchor="middle" font-size="13" fill="var(--mute)" style="fill:var(--mute)">elige con su policy π</text>
+<rect x="300" y="85" width="140" height="80" rx="14" fill="var(--zone)" stroke="var(--mute)" stroke-width="2"/>
+<text x="370" y="122" text-anchor="middle" font-weight="700" font-size="17">Ambiente</text><text x="370" y="144" text-anchor="middle" font-size="13" style="fill:var(--mute)">el "mundo"</text>
+<path d="M90,82 C90,20 370,20 370,80" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ar)" style="color:var(--co)"/>
+<text x="230" y="32" text-anchor="middle" font-size="15" font-weight="600">acción a</text>
+<path d="M370,168 C370,232 90,232 90,170" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#ar)" style="color:var(--ink)"/>
+<text x="230" y="222" text-anchor="middle" font-size="15" font-weight="600">recompensa r + nuevo estado s'</text>
+</svg>
+<figcaption>El ciclo que se repite en cada paso. Q-learning, Monte Carlo y TD son distintas formas de aprender de lo que vuelve por la flecha de abajo.</figcaption>
+</figure>
+</div>
+
+<div class="two">
+<div>
+<h3>Las cuatro palabras que tenés que saber</h3>
+<table>
+<tr><th>Palabra</th><th>Qué es, en simple</th></tr>
+<tr><td><b>Policy π</b></td><td>La "regla de comportamiento": qué acción hago en cada estado. <i>Determinística</i>: siempre la misma acción en un estado. <i>Estocástica</i>: elige con probabilidades.</td></tr>
+<tr><td><b>Retorno G</b></td><td>Lo que gano desde un momento hasta el final: G = r1 + γ·r2 + γ²·r3 + … Se calcula fácil al revés: <code>G_t = r_(t+1) + γ·G_(t+1)</code>.</td></tr>
+<tr><td><b>V(s)</b></td><td>Cuánto espero ganar <i>en promedio</i> si arranco en el estado s. Mide qué tan bueno es un <b>estado</b>.</td></tr>
+<tr><td><b>Q(s,a)</b></td><td>Cuánto espero ganar si en s hago la acción a (y después sigo jugando bien). Mide qué tan buena es una <b>acción</b> en un estado.</td></tr>
+</table>
+</div>
+<div>
+<h3>γ (gamma): cuánto me importa el futuro</h3>
+<p>γ está entre 0 y 1 y "achica" las recompensas lejanas. Con γ = 0,9 una recompensa de 10 que llega dentro de 2 pasos vale 10·0,9² = 8,1 hoy.</p>
+<ul><li>γ ≈ 1: el agente piensa a largo plazo.</li><li>γ ≈ 0: el agente es miope, solo le importa lo inmediato.</li><li>En los ejercicios del parcial, si no te dan γ, asumí γ = 1 y <b>decilo</b>.</li></ul>
+<div class="key"><b>La idea clave del parcial 2</b>En el parcial 1 conocíamos el MDP (las probabilidades P y recompensas R del ambiente). Ahora <b>no</b>: todo es <b>model-free</b>. El agente solo puede jugar, mirar qué pasó y aprender de eso. Si conozco Q, elegir es trivial: <code>π*(s) = argmax_a Q(s,a)</code> (la acción con Q más alto).</div>
+</div>
+</div>
+</div></section>
+
+<!-- ============ MONTE CARLO ============ -->
+<section id="mc" class="band z"><div class="in">
+<div class="part">Clase 8 · Tema 1</div>
+<h2>Monte Carlo: "no sé calcularlo, entonces lo pruebo muchas veces y promedio"</h2>
+<div class="two">
+<div>
+<p>Monte Carlo es una idea general: si no sabés calcular algo, simulalo muchas veces y promediá. El ejemplo de clase: tirás puntos al azar en un cuadrado de 1×1 y contás qué fracción cae dentro del cuarto de círculo. Esa fracción se acerca a π/4.</p>
+<p>En aprendizaje por refuerzo lo usamos para estimar <b>V(s)</b>, porque V(s) <i>es</i> un promedio: el retorno promedio desde s. Entonces:</p>
+<ol><li>Corro la policy muchas veces (genero episodios).</li><li>Para cada estado que aparece, anoto el retorno G que se obtuvo desde ahí.</li><li>V(s) = promedio de esos G.</li></ol>
+<div class="key warn"><b>Ojo</b>Los estados que nunca aparecen en un episodio quedan sin valor. MC converge al mismo valor que Policy Evaluation, pero solo para los estados visitados.</div>
+</div>
+<div>
+<h3>First-visit vs all-visits</h3>
+<p>Un estado puede aparecer varias veces en el mismo episodio (ej. S1 → S1 → S1).</p>
+<ul><li><b>First-visit</b>: de cada episodio uso solo el G de la <b>primera</b> vez que aparece el estado (la más a la izquierda).</li><li><b>All-visits</b> (every-visit): uso el G de <b>todas</b> las apariciones.</li></ul>
+<p>Los dos convergen al valor real; solo cambia qué números entran al promedio.</p>
+<h3>Receta para hacerlo a mano</h3>
+<ol><li>Si no te dan γ, usá γ = 1 y escribilo.</li><li>Dibujá el episodio como una cadena de estados.</li><li>Recorré <b>de derecha a izquierda</b>: <code>G = r + γ·G_anterior</code>, arrancando en 0 en el estado final.</li><li>Anotá el G arriba de cada estado.</li><li>Promediá según first-visit o all-visits.</li></ol>
+</div>
+</div>
+
+<h3>Corrida a mano, paso a paso (parcial Julio 2026, episodio E1, γ = 1)</h3>
+<p>El episodio es <code>S1, a, +1, S1, c, −1, S2, b, 0, S1, a, +2, S3, c, +1, S3, b, +1, S5</code>. Cada círculo es un estado; cada flecha dice la acción y la recompensa. Apretá <b>Siguiente</b> para calcular los G de atrás para adelante.</p>
+<div class="scroll wide"><svg id="mcsvg" viewBox="0 0 960 230" role="img" aria-label="Episodio E1 dibujado como cadena de estados, con el retorno G calculado de derecha a izquierda."></svg></div>
+<div class="ctrl"><button id="mcPrev">Anterior</button><button id="mcNext" class="on">Siguiente</button><button id="mcReset">Reiniciar</button></div>
+<div class="say" id="mcSay" aria-live="polite"></div>
+<div class="legend"><span><i class="sw" style="background:var(--co)"></i>primera visita de ese estado en el episodio</span><span><i class="sw" style="background:var(--mute)"></i>visita repetida (solo cuenta en all-visits)</span></div>
+
+<h3>Juntando los tres episodios del parcial</h3>
+<p>Con E2 = <code>S1,a,+1,S3,b,−10,S4,c,−1,S3,a,+2,S3,a,−1,S5</code> y E3 = <code>S1,d,+2,S1,d,+2,S1,a,−1,S2,c,+1,S4,d,−2,S4,c,+1,S5</code>, haciendo lo mismo:</p>
+<div class="scroll"><table>
+<tr><th>Episodio</th><th>G de cada aparición (en orden)</th></tr>
+<tr><td>E1</td><td>S1=4, S1=3, S2=4, S1=4, S3=2, S3=1</td></tr>
+<tr><td>E2</td><td>S1=−9, S3=−10, S4=0, S3=1, S3=−1</td></tr>
+<tr><td>E3</td><td>S1=3, S1=1, S1=−1, S2=0, S4=−1, S4=1</td></tr>
+</table></div>
+<div class="two">
+<div class="scroll"><table>
+<tr><th>Estado</th><th>All-visits (todos los G)</th><th class="n">V</th></tr>
+<tr><td>S1</td><td>4,3,4,−9,3,1,−1</td><td class="n">5/7 ≈ 0,71</td></tr>
+<tr><td>S2</td><td>4, 0</td><td class="n">2</td></tr>
+<tr><td>S3</td><td>2,1,−10,1,−1</td><td class="n">−7/5 = −1,4</td></tr>
+<tr><td>S4</td><td>0,−1,1</td><td class="n">0</td></tr>
+<tr><td>S5</td><td>es final</td><td class="n">0</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Estado</th><th>First-visit (1 por episodio)</th><th class="n">V</th></tr>
+<tr><td>S1</td><td>4, −9, 3</td><td class="n">−2/3 ≈ −0,67</td></tr>
+<tr><td>S2</td><td>4, 0</td><td class="n">2</td></tr>
+<tr><td>S3</td><td>2, −10</td><td class="n">−4</td></tr>
+<tr><td>S4</td><td>0, −1</td><td class="n">−0,5</td></tr>
+<tr><td>S5</td><td>es final</td><td class="n">0</td></tr>
+</table></div>
+</div>
+<div class="key"><b>Pregunta típica: ¿la policy es determinística o estocástica?</b>Mirá si un mismo estado aparece con acciones distintas. Acá en S1 se hizo a, c y d, así que es <b>estocástica</b>. Si cada estado siempre aparece con la misma acción, "parece" determinística (con pocos episodios no se puede asegurar: aclaralo).</div>
+</div></section>
+
+<!-- ============ MCMC ============ -->
+<section id="mcmc" class="band"><div class="in">
+<div class="part">Clase 8 · Tema 2</div>
+<h2>Estimar el MDP contando (MCMC)</h2>
+<div class="two">
+<div>
+<p>Otra forma de usar episodios: en vez de ir directo a V, <b>reconstruyo el modelo</b> del ambiente contando. Parto cada episodio en transiciones <code>(s, a, r, s')</code> y calculo:</p>
+<div class="f">P(s'|s,a) = #veces (s,a)→s'  /  #veces (s,a)
+R(s,a,s') = suma de r de (s,a,s') / #veces (s,a,s')</div>
+<p>Con P y R ya tengo un MDP y puedo aplicar lo del parcial 1 (Policy Evaluation, Value Iteration). Es el camino "largo"; Monte Carlo para V es el atajo.</p>
+<h3>Ejemplo (parcial Julio 2024 Nocturno)</h3>
+<div class="f">E1: A,x,+3,A,x,−3,B,y,0,A,x,+6,C,z,+9,G
+E2: A,x,−3,C,z,−1,B,y,−1,F
+E3: A,x,−6,A,x,+3,A,x,−3,C,z,−1,F</div>
+<p>(A,x) aparece 7 veces: 3 va a A (r = +3, −6, +3 → promedio 0), 1 va a B (r = −3), 3 van a C (r = +6, −3, −3 → promedio 0). Así con cada par.</p>
+<div class="key"><b>Control rápido que el corrector valora</b>Para cada (s,a), las probabilidades tienen que sumar 1: 3/7 + 1/7 + 3/7 = 1 ✔.</div>
+</div>
+<figure>
+<div class="scroll"><svg viewBox="0 0 560 400" style="min-width:460px" role="img" aria-label="Grafo del MDP estimado: nodos A, B, C, F, G con flechas etiquetadas con probabilidad y recompensa promedio.">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--co)"/></marker></defs>
+<g fill="none" stroke="var(--co)" stroke-width="2" marker-end="url(#ar2)">
+<path d="M96,164 C60,96 160,96 124,164"/>
+<path d="M140,182 L356,182"/>
+<path d="M128,216 L228,310"/>
+<path d="M222,342 C120,380 70,300 98,220"/>
+<path d="M366,212 L272,312"/>
+<path d="M390,160 L390,100"/>
+<path d="M410,214 L466,306"/>
+<path d="M280,330 L448,330"/>
+</g>
+<g font-size="13" font-weight="600" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">
+<text x="110" y="90" text-anchor="middle">A→A: 3/7, r̄=0</text>
+<text x="248" y="172" text-anchor="middle">A→C: 3/7, r̄=0</text>
+<text x="170" y="250" text-anchor="end">A→B: 1/7, r=−3</text>
+<text x="120" y="390" text-anchor="middle">B→A: 1/2, r=0</text>
+<text x="326" y="272">C→B: 1/3, r=−1</text>
+<text x="400" y="136">C→G: 1/3, r=+9</text>
+<text x="444" y="250">C→F: 1/3, r=−1</text>
+<text x="364" y="320" text-anchor="middle">B→F: 1/2, r=−1</text>
+</g>
+<g font-weight="700" font-size="18" text-anchor="middle">
+<circle cx="110" cy="190" r="28" fill="var(--zone)" stroke="var(--co)" stroke-width="2"/><text x="110" y="196">A</text>
+<circle cx="390" cy="190" r="28" fill="var(--zone)" stroke="var(--co)" stroke-width="2"/><text x="390" y="196">C</text>
+<circle cx="250" cy="330" r="28" fill="var(--zone)" stroke="var(--co)" stroke-width="2"/><text x="250" y="336">B</text>
+<rect x="452" y="308" width="56" height="44" rx="8" fill="var(--leaf)" stroke="var(--mute)" stroke-width="2"/><text x="480" y="336">F</text>
+<rect x="362" y="52" width="56" height="44" rx="8" fill="var(--leaf)" stroke="var(--mute)" stroke-width="2"/><text x="390" y="80">G</text>
+</g>
+</svg></div>
+<figcaption>El MDP que sale de contar: cada flecha es una transición con su probabilidad estimada y su recompensa promedio. F y G son finales (cuadrados). En el examen hacé una tabla (s,a), s', P, R; el grafo te ayuda a no olvidarte ninguna transición.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<!-- ============ TD ============ -->
+<section id="td" class="band z"><div class="in">
+<div class="part">Clase 8 · Tema 3</div>
+<h2>α-Monte Carlo y Diferencias Temporales (TD): dejar de esperar al final</h2>
+<div class="two">
+<div>
+<h3>Paso 1: el promedio sin guardar la lista (α-MC)</h3>
+<p>Guardar todos los G para promediar es caro. Si ya tengo el promedio V de k datos y llega uno nuevo G, se puede demostrar que:</p>
+<div class="f">V' = V + 1/(k+1) · (G − V)</div>
+<p>Se lee: <b>nuevo = viejo + pasito × (lo que vi − lo que creía)</b>. La resta es el <i>error</i>. Como no necesitamos el valor exacto, reemplazamos 1/(k+1) por una constante <b>α ∈ (0,1]</b>:</p>
+<div class="f">α-MC:  V(s) ← V(s) + α·(G − V(s))</div>
+<p>Ventaja: solo guardo V. Los datos recientes pesan más (sirve si el ambiente cambia). Pero sigo necesitando <b>terminar el episodio</b> para conocer G.</p>
+<h3>Paso 2: TD(0), actualizar en cada paso</h3>
+<p>En vez del G real (que todavía no tengo), uso <b>la recompensa que acabo de recibir + el valor que creo que tiene el estado siguiente</b>:</p>
+<div class="f">TD(0): V(s) ← V(s) + α·( r + γ·V(s') − V(s) )
+                        └─ objetivo TD ─┘</div>
+<p>Usar una estimación (V(s')) para mejorar otra estimación se llama <b>bootstrapping</b>. La diapo lo resume así: TD = α-MC + tabulación (programación dinámica).</p>
+</div>
+<div>
+<figure>
+<svg viewBox="0 0 480 300" role="img" aria-label="Comparación: Monte Carlo espera todo el episodio para actualizar, TD actualiza usando solo un paso y el valor del estado siguiente.">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<text x="10" y="24" font-weight="700" font-size="15">Monte Carlo: mira el episodio entero</text>
+<g id="chain"><g font-size="13" font-weight="700" text-anchor="middle">
+<circle cx="40" cy="70" r="20" fill="var(--co)"/><text x="40" y="75" style="fill:#fff">s</text>
+<circle cx="130" cy="70" r="20" fill="var(--zone)" stroke="var(--line)" stroke-width="2"/>
+<circle cx="220" cy="70" r="20" fill="var(--zone)" stroke="var(--line)" stroke-width="2"/>
+<circle cx="310" cy="70" r="20" fill="var(--zone)" stroke="var(--line)" stroke-width="2"/>
+<rect x="382" y="52" width="36" height="36" rx="6" fill="var(--leaf)" stroke="var(--mute)" stroke-width="2"/><text x="400" y="75">fin</text></g>
+<g stroke="var(--mute)" stroke-width="2"><line x1="60" y1="70" x2="110" y2="70"/><line x1="150" y1="70" x2="200" y2="70"/><line x1="240" y1="70" x2="290" y2="70"/><line x1="330" y1="70" x2="380" y2="70"/></g></g>
+<path d="M400,96 C400,140 40,140 40,94" fill="none" stroke="var(--co)" stroke-width="2.5" marker-end="url(#ar3)" style="color:var(--co)"/>
+<text x="220" y="150" text-anchor="middle" font-size="13" font-weight="600">G real = todas las r hasta el final</text>
+<text x="10" y="194" font-weight="700" font-size="15">TD(0): mira un solo paso</text>
+<g font-size="13" font-weight="700" text-anchor="middle">
+<circle cx="40" cy="240" r="20" fill="var(--co)"/><text x="40" y="245" style="fill:#fff">s</text>
+<circle cx="130" cy="240" r="20" fill="var(--ch)"/><text x="130" y="245" style="fill:#fff">s'</text>
+<circle cx="220" cy="240" r="20" fill="var(--zone)" stroke="var(--line)" stroke-width="2" opacity=".5"/>
+<circle cx="310" cy="240" r="20" fill="var(--zone)" stroke="var(--line)" stroke-width="2" opacity=".5"/>
+<rect x="382" y="222" width="36" height="36" rx="6" fill="var(--leaf)" stroke="var(--mute)" stroke-width="2" opacity=".5"/></g>
+<g stroke="var(--mute)" stroke-width="2"><line x1="60" y1="240" x2="110" y2="240"/><line x1="150" y1="240" x2="200" y2="240" opacity=".4"/><line x1="240" y1="240" x2="290" y2="240" opacity=".4"/><line x1="330" y1="240" x2="380" y2="240" opacity=".4"/></g>
+<path d="M130,266 C130,296 40,296 40,264" fill="none" stroke="var(--ch)" stroke-width="2.5" marker-end="url(#ar3)" style="color:var(--ch)"/>
+<text x="150" y="294" font-size="13" font-weight="600">r + γ·V(s') (estimado)</text>
+</svg>
+<figcaption>MC espera al final y usa lo que realmente pasó. TD actualiza enseguida usando lo que cree que vale el próximo estado.</figcaption>
+</figure>
+<h3>Cuenta de ejemplo (parcial Agosto 2025)</h3>
+<p>Transición A → B con r = 2. V(A) = 4, V(B) = 5, α = 0,5, γ = 1:</p>
+<div class="f">V(A) ← 4 + 0,5·(2 + 1·5 − 4)
+     = 4 + 0,5·3 = 5,5</div>
+</div>
+</div>
+<div class="two">
+<div class="scroll"><table>
+<tr><th></th><th>Monte Carlo</th><th>TD(0)</th></tr>
+<tr><td>¿Cuándo actualiza?</td><td>al terminar el episodio</td><td>en cada paso</td></tr>
+<tr><td>Objetivo</td><td>G (retorno real)</td><td>r + γ·V(s') (estimado)</td></tr>
+<tr><td>Bootstrapping</td><td>no</td><td>sí</td></tr>
+<tr><td>¿Sirve si el episodio no termina?</td><td>no</td><td>sí</td></tr>
+<tr><td>Velocidad</td><td>más lento</td><td>suele ser más rápido</td></tr>
+<tr><td colspan="3">Los dos son model-free y convergen al mismo valor.</td></tr>
+</table></div>
+<div>
+<h3>TD(0), TD(n), TD(∞)</h3>
+<p>El número es <b>cuántos pasos de recompensa real miro</b> antes de apoyarme en una estimación V.</p>
+<ul><li><b>TD(0)</b>: solo r + γ·V(s').</li><li><b>TD(n)</b>: r1 + γ·r2 + … + γⁿ·V(s_n). Punto intermedio.</li><li><b>TD(∞)</b>: todas las recompensas hasta el final, o sea <b>es Monte Carlo</b>.</li></ul>
+</div>
+</div>
+</div></section>
+
+<!-- ============ Q-LEARNING ============ -->
+<section id="ql" class="band"><div class="in">
+<div class="part">Clase 8 · Tema 4</div>
+<h2>Q-learning: aprender directamente cuál es la mejor acción</h2>
+<div class="two">
+<div>
+<p>Hasta acá evaluábamos una policy dada. Ahora queremos <b>encontrar la mejor</b>. Como π*(s) = argmax Q(s,a), si aprendo Q tengo la mejor policy gratis. Aplico TD a Q y supongo que en s' voy a hacer la mejor acción:</p>
+<div class="f" style="font-size:16px">Q(s,a) ← Q(s,a) + α·[ r + γ·max Q(s',a') − Q(s,a) ]
+                         a'</div>
+<p>Q se guarda en una <b>tabla</b>: una fila por estado, una columna por acción. Cada paso real actualiza <b>una sola casilla</b>.</p>
+<h3>Cuenta de ejemplo</h3>
+<p>Q(s,a) = 2, r = 1, γ = 0,9, los Q de s' son {3, 5, 1}, α = 0,1:</p>
+<div class="f">Q(s,a) ← 2 + 0,1·(1 + 0,9·max{3,5,1} − 2)
+       = 2 + 0,1·(1 + 4,5 − 2) = 2,35</div>
+<h3>ε-greedy: el problema de ser siempre "codicioso"</h3>
+<p>Si siempre hago argmax Q: dependo de los valores iniciales y <b>nunca exploro</b> (me quedo con lo primero que funcionó). Solución: con probabilidad <b>ε</b> hago una acción al azar.</p>
+<ul><li>ε = 1: siempre explora. ε = 0: siempre explota.</li><li>Lo típico: ε alto al principio y bajarlo con el tiempo (decaimiento).</li></ul>
+</div>
+<div>
+<figure>
+<svg viewBox="0 0 460 300" role="img" aria-label="Tabla Q con estados como filas y acciones como columnas; se resalta la casilla que se actualiza y la fila del estado siguiente de donde se toma el máximo.">
+<g font-size="14" text-anchor="middle" font-weight="600">
+<text x="190" y="26">a = izq</text><text x="290" y="26">a = nada</text><text x="390" y="26">a = der</text>
+</g>
+<g font-size="14" font-weight="600"><text x="20" y="72">s1</text><text x="20" y="132">s (ahora)</text><text x="20" y="192">s' (llegué)</text><text x="20" y="252">s4</text></g>
+<g font-size="15" text-anchor="middle">
+<rect x="140" y="44" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="190" y="72">−3,1</text>
+<rect x="240" y="44" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="290" y="72">−2,8</text>
+<rect x="340" y="44" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="390" y="72">−4,0</text>
+<rect x="140" y="104" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="190" y="132">0,5</text>
+<rect x="240" y="104" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="290" y="132">1,0</text>
+<rect x="340" y="104" width="100" height="44" fill="var(--co)" stroke="var(--co)"/><text x="390" y="132" font-weight="700" style="fill:#fff">2 → 2,35</text>
+<rect x="140" y="164" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="190" y="192">3</text>
+<rect x="240" y="164" width="100" height="44" fill="var(--zone)" stroke="var(--ch)" stroke-width="3"/><text x="290" y="192" font-weight="700">5 = max</text>
+<rect x="340" y="164" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="390" y="192">1</text>
+<rect x="140" y="224" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="190" y="252">0</text>
+<rect x="240" y="224" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="290" y="252">0</text>
+<rect x="340" y="224" width="100" height="44" fill="var(--zone)" stroke="var(--line)"/><text x="390" y="252">0</text>
+</g>
+<path d="M290,162 C300,150 360,160 380,152" fill="none" stroke="var(--ch)" stroke-width="2.5"/>
+<text x="230" y="292" text-anchor="middle" font-size="13" style="fill:var(--mute)">r = 1, γ = 0,9, α = 0,1: solo cambia la casilla azul</text>
+</svg>
+<figcaption>La tabla Q. Hice "der" en s, recibí r = 1 y caí en s'. Del renglón de s' tomo el máximo (5) y corrijo la casilla (s, der).</figcaption>
+</figure>
+<div class="f">def q_learning(env):
+  Q = {}  # valor arbitrario (ej. 0) para cada (s,a)
+  while True:                 # cada episodio
+    s = env.reset(); done = False
+    while not done:           # cada paso
+      if random() &lt; ε: a = sample(acciones(s))  # explorar
+      else:            a = argmax(Q[s])         # explotar
+      s', r, done = env.step(a)
+      Q[s][a] += α*(r + γ*max(Q[s']) - Q[s][a])
+      s = s'</div>
+</div>
+</div>
+
+<h3>Los parámetros (lo preguntan siempre)</h3>
+<div class="scroll"><table>
+<tr><th>Parámetro</th><th>Qué es</th><th>Muy alto</th><th>Muy bajo</th></tr>
+<tr><td><b>α</b> alfa</td><td>Tasa de aprendizaje: cuánto muevo Q hacia el dato nuevo</td><td>Aprende rápido pero oscila: se deja llevar por el último dato</td><td>Estable pero lentísimo</td></tr>
+<tr><td><b>γ</b> gamma</td><td>Factor de descuento: cuánto importa el futuro</td><td>Visión de largo plazo; puede tardar en converger</td><td>Miope: solo lo inmediato</td></tr>
+<tr><td><b>ε</b> épsilon</td><td>Probabilidad de explorar</td><td>Casi no aprovecha lo aprendido</td><td>Se queda en soluciones mediocres</td></tr>
+<tr><td>Decaimiento</td><td>Cómo bajan ε (y a veces α) con los episodios</td><td>Si baja muy lento: tarda en estabilizarse</td><td>Si baja muy rápido: deja de explorar antes de tiempo</td></tr>
+<tr><td>Q inicial</td><td>Con qué valor arranca la tabla</td><td colspan="2">Si es <b>optimista</b> (más alto que los valores reales), las acciones no probadas "parecen" mejores y eso incentiva explorar</td></tr>
+</table></div>
+<div class="two">
+<div class="key"><b>On-policy vs off-policy</b>Q-learning es <b>off-policy</b>: se <i>comporta</i> con ε-greedy (a veces hace cosas al azar) pero <i>aprende</i> la policy greedy, porque actualiza con max Q(s',·) y no con la acción que realmente va a hacer. SARSA sería on-policy.</div>
+<div class="key warn"><b>Preguntas trampa</b>"¿α es el factor de descuento?" Falso: α es la tasa de aprendizaje, γ es el descuento. "¿Relación con TD(0)?" Q-learning es TD(0) aplicado a Q(s,a) con objetivo r + γ·max Q(s',·). "¿Por qué cuesta con estados continuos?" Porque es una tabla: hay infinitos estados, hay que <b>discretizar</b>.</div>
+</div>
+</div></section>
+
+<!-- ============ DYNA-Q ============ -->
+<section id="dyna" class="band z"><div class="in">
+<div class="part">Clase 8 · Lo que pidió el obligatorio (Sutton y Barto 8.1 y 8.2)</div>
+<h2>Dyna-Q: Q-learning que además "se imagina" experiencia</h2>
+<div class="two">
+<div>
+<p>Dyna-Q = Q-learning + un <b>modelo aprendido</b> + <b>planificación</b>. En cada paso real hace tres cosas:</p>
+<ol>
+<li><b>(d) Aprendizaje directo</b>: el update normal de Q-learning con lo que pasó de verdad.</li>
+<li><b>(e) Aprender el modelo</b>: anota <code>Modelo(s,a) = (r, s')</code>. Es una tabla que "recuerda" qué pasó la última vez que hice a en s.</li>
+<li><b>(f) Planificar n veces</b>: elige al azar un (s,a) ya visto, le pregunta al modelo qué pasaría, y hace otro update de Q-learning con esa experiencia <i>imaginada</i>.</li>
+</ol>
+<p>Así cada paso real se aprovecha muchas veces. Con <b>n = 0 es exactamente Q-learning</b>.</p>
+<div class="scroll"><table>
+<tr><th></th><th>Q-learning</th><th>Dyna-Q</th></tr>
+<tr><td>Update de Q</td><td colspan="2">el mismo: Q ← Q + α(r + γ max Q(s') − Q)</td></tr>
+<tr><td>Parámetros</td><td>α, γ, ε</td><td>α, γ, ε + <b>n</b> (pasos de planificación)</td></tr>
+<tr><td>¿Usa modelo?</td><td>no</td><td>sí, lo aprende</td></tr>
+<tr><td>Episodios reales necesarios</td><td>más</td><td>menos (si el modelo es bueno)</td></tr>
+<tr><td>Costo por paso</td><td>bajo</td><td>alto (n updates extra)</td></tr>
+</table></div>
+</div>
+<figure>
+<svg viewBox="0 0 470 340" role="img" aria-label="Ciclo de Dyna-Q: la experiencia real actualiza Q y el modelo; el modelo genera experiencia simulada que vuelve a actualizar Q n veces.">
+<defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<rect x="150" y="16" width="170" height="60" rx="12" fill="var(--zone)" stroke="var(--mute)" stroke-width="2"/><text x="235" y="44" text-anchor="middle" font-weight="700">Ambiente real</text><text x="235" y="63" text-anchor="middle" font-size="12" style="fill:var(--mute)">un paso: (s, a, r, s')</text>
+<rect x="20" y="150" width="150" height="64" rx="12" fill="var(--co)"/><text x="95" y="180" text-anchor="middle" font-weight="700" style="fill:#fff">Tabla Q</text><text x="95" y="199" text-anchor="middle" font-size="12" style="fill:#fff">la que decide</text>
+<rect x="300" y="150" width="150" height="64" rx="12" fill="var(--zone)" stroke="var(--ch)" stroke-width="2"/><text x="375" y="180" text-anchor="middle" font-weight="700">Modelo</text><text x="375" y="199" text-anchor="middle" font-size="12">(s,a) → (r, s')</text>
+<g fill="none" stroke-width="2.5">
+<path d="M170,72 L110,146" stroke="var(--co)" style="color:var(--co)" marker-end="url(#ar4)"/>
+<path d="M300,72 L360,146" stroke="var(--ch)" style="color:var(--ch)" marker-end="url(#ar4)"/>
+<path d="M375,218 C375,300 95,300 95,218" stroke="var(--ch)" stroke-dasharray="7 5" style="color:var(--ch)" marker-end="url(#ar4)"/>
+<path d="M60,148 C40,90 100,50 146,44" stroke="var(--mute)" style="color:var(--mute)" marker-end="url(#ar4)"/>
+</g>
+<text x="96" y="104" text-anchor="end" font-size="13" font-weight="600">(d) update real</text>
+<text x="350" y="104" font-size="13" font-weight="600">(e) guardar</text>
+<text x="235" y="318" text-anchor="middle" font-size="13" font-weight="600">(f) n updates con experiencia imaginada</text>
+<text x="14" y="70" font-size="13" font-weight="600">ε-greedy</text>
+</svg>
+<figcaption>La flecha punteada es lo único que Dyna-Q agrega. Si el modelo está mal (el ambiente "parece" azaroso), repite muchas veces una mentira: esto es justo lo que pasó en el obligatorio.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<!-- ============ JUEGOS ============ -->
+<section id="juegos" class="band"><div class="in">
+<div class="part">Clase 9 · Tema 1</div>
+<h2>Juegos: ahora hay un rival que también piensa</h2>
+<div class="two">
+<div>
+<p>Cambia el mundo: ya no aprendemos de cero, <b>conocemos las reglas</b> del juego, pero hay otro agente que juega en contra. Nos enfocamos en juegos <b>por turnos, de 2 jugadores, determinísticos, con observabilidad completa y de suma cero</b> (ajedrez, ta-te-ti, Connect Four).</p>
+<p><b>Suma cero</b>: lo que gana uno lo pierde el otro. Por eso alcanza con <b>una sola función de utilidad U(s)</b>: yo la quiero alta (soy <b>MAX</b>), el rival la quiere baja (es <b>MIN</b>).</p>
+<p>Modelamos el juego como un <b>árbol</b>: cada nodo es un estado, cada rama una acción, cada hoja un final con su utilidad. Se resuelve <b>de abajo hacia arriba</b>.</p>
+<div class="legend"><span><i class="sw" style="background:var(--co)"></i>▲ MAX (nosotros): toma el mayor</span><span><i class="sw" style="background:var(--min)"></i>▼ MIN (rival): toma el menor</span><span><i class="sw" style="background:var(--ch)"></i>● AZAR / EXPECT: promedia</span></div>
+</div>
+<div class="scroll"><table>
+<tr><th>Notación</th><th>Significa</th></tr>
+<tr><td>s₀</td><td>estado inicial</td></tr>
+<tr><td>acciones(s)</td><td>jugadas posibles en s</td></tr>
+<tr><td>suc(s,a)</td><td>estado al que llego haciendo a</td></tr>
+<tr><td>esFinal(s)</td><td>¿terminó el juego?</td></tr>
+<tr><td>U(s)</td><td>utilidad (solo ≠ 0 en finales)</td></tr>
+<tr><td>jugador(s)</td><td>a quién le toca</td></tr>
+</table></div>
+</div>
+<h3>El juego de las cajas (ejemplo de clase)</h3>
+<p>1) Vos elegís una caja. 2) El rival elige un número dentro de la caja. 3) Vos querés que el número sea grande. Cambiá cómo juega el rival y mirá cómo cambia tu decisión:</p>
+<div class="ctrl"><button id="bxMin" class="on">Rival perfecto (Minimax)</button><button id="bxExp">Rival al azar ½–½ (Expectimax)</button></div>
+<div class="scroll wide"><svg id="boxsvg" role="img" aria-label="Árbol del juego de las cajas con los valores calculados."></svg></div>
+<div class="say" id="bxSay" aria-live="polite"></div>
+</div></section>
+
+<!-- ============ MINIMAX ============ -->
+<section id="minimax" class="band z"><div class="in">
+<div class="part">Clase 9 · Tema 2</div>
+<h2>Minimax: suponer que el rival juega perfecto</h2>
+<div class="two">
+<div>
+<div class="f">Minimax(s) =
+  U(s)                       si esFinal(s)
+  max  Minimax(suc(s,a))     si jugador(s) = MAX
+  min  Minimax(suc(s,a))     si jugador(s) = MIN</div>
+<div class="f">def jugarMax(juego, s):
+  U, aRet = -inf, None
+  for a in juego.acciones(s):
+    uAux, _ = minimax(juego, juego.suc(s,a))
+    if uAux > U: U, aRet = uAux, a
+  return U, aRet
+# jugarMin: igual con +inf y '&lt;'</div>
+</div>
+<div>
+<h3>Propiedades</h3>
+<ul>
+<li>Es la <b>mejor estrategia si el rival juega óptimo</b>.</li>
+<li>Es una <b>cota inferior</b>: jugando minimax te asegurás <i>al menos</i> ese valor, juegue como juegue el rival. Si el rival se equivoca, ganás igual o más.</li>
+<li>Es <b>conservador</b>: siempre supone lo peor. Si el rival juega mal, puede descartar jugadas que en promedio eran mejores (en las cajas elige B = 1 aunque C daría 5 en promedio).</li>
+</ul>
+<div class="key"><b>Cómo escribirlo en el parcial</b>(1) Marcá qué nodos son MAX y MIN. (2) Escribí la cuenta en cada nodo: "B = min(3, 12, 8) = 3". (3) Indicá la acción elegida en cada nodo. Te piden "justificar desarrollando las fórmulas".</div>
+</div>
+</div>
+<h3>Ejercicio real (parcial Julio 2026 Matutino)</h3>
+<div class="scroll wide"><svg id="mmsvg" role="img" aria-label="Árbol minimax resuelto: B igual 3, C igual 2, D igual 2, A igual 3, se elige a1."></svg></div>
+<div class="f">B = min(3, 12, 8) = 3   → MIN elige b1
+C = min(2, 4, 6)  = 2   → MIN elige c1
+D = min(14, 5, 2) = 2   → MIN elige d3
+A = max(3, 2, 2)  = 3   → MAX elige a1.  Valor del juego = 3</div>
+</div></section>
+
+<!-- ============ EXPECTIMAX ============ -->
+<section id="expecti" class="band"><div class="in">
+<div class="part">Clase 9 · Tema 3</div>
+<h2>Expectimax y Expectiminimax: cuando hay azar</h2>
+<div class="two">
+<div>
+<p>Si sé que el rival elige <b>con probabilidades conocidas</b> (por ejemplo al azar), no tiene sentido suponer lo peor: <b>promedio</b>. Ese jugador se llama EXPECT (nodo de azar, ●).</p>
+<div class="f">expectimax(s) =
+  U(s)                             si esFinal(s)
+  max  expectimax(suc(s,a))        si MAX
+  Σ π(s,a)·expectimax(suc(s,a))    si EXPECT</div>
+<p><b>Expectiminimax</b>: hay dados/monedas <b>y</b> un rival que minimiza. El azar es un "tercer jugador" que promedia. Tres tipos de nodo, cada uno con su regla: max, min, promedio ponderado.</p>
+</div>
+<div>
+<h3>¿Cuál uso? (cae siempre)</h3>
+<div class="scroll"><table>
+<tr><th>Situación</th><th>Algoritmo</th></tr>
+<tr><td>Rival óptimo, sin azar</td><td><b>Minimax</b></td></tr>
+<tr><td>Rival con estrategia estocástica conocida (o el rival es el azar)</td><td><b>Expectimax</b></td></tr>
+<tr><td>Hay azar (dado, moneda, ruleta) <b>y</b> un rival que minimiza</td><td><b>Expectiminimax</b></td></tr>
+</table></div>
+<p>Si el rival es óptimo, expectimax lo subestima: elige jugadas "optimistas" que un rival perfecto castiga. Esto es exactamente lo que se vio en el obligatorio contra Stratego.</p>
+</div>
+</div>
+<h3>Ejercicio: el ladrón del museo (parcial Julio 2025 Nocturno)</h3>
+<p>El ladrón (MAX) elige sala. En A y C se sortea una sub-sala (azar); después el guardia (MIN) elige lo peor para el ladrón. En B el guardia decide directamente.</p>
+<div class="scroll wide"><svg id="exsvg" role="img" aria-label="Árbol expectiminimax del ladrón: sala A vale 50, sala B menos 200, sala C menos 87,5; el ladrón elige A."></svg></div>
+<div class="f">A1 = min(1000, 500, −100) = −100      A2 = min(200, 800) = 200
+Sala A = ½·(−100) + ½·200 = 50
+Sala B = min(10, 50, 100, −200) = −200
+C1 = min(−50, 300) = −50   C2 = min(0, 1000, −500) = −500   C3 = 700
+Sala C = ¼·(−50) + ½·(−500) + ¼·700 = −87,5
+Raíz = max(50, −200, −87,5) = 50  → el ladrón elige la sala A</div>
+<div class="key"><b>Truco</b>Los números gigantes (1000, 58008, 2.147.483.647) suelen ser trampa visual: el MIN nunca los elige. Mirá primero el mínimo de cada grupo.</div>
+</div></section>
+
+<!-- ============ EVALUACION ============ -->
+<section id="eval" class="band z"><div class="in">
+<div class="part">Clase 9 · Tema 4</div>
+<h2>Función de evaluación: cortar el árbol y adivinar</h2>
+<div class="two">
+<div>
+<p>El árbol crece exponencialmente: el ajedrez tiene ~35 jugadas por turno y ~80 jugadas por partida, 35⁸⁰ ≈ 10¹²³ nodos. Imposible. Solución: <b>cortar a una profundidad d</b> y, como ahí el juego no terminó, <b>estimar</b> qué tan bueno es el estado con una heurística <code>eval(s)</code>.</p>
+<div class="f">V(s, d) =
+  U(s)                  si esFinal(s)
+  eval(s)               si d = 0
+  max V(suc(s,a), d−1)  si MAX
+  min V(suc(s,a), d−1)  si MIN</div>
+<h3>Una buena eval cumple 3 cosas (de memoria)</h3>
+<ol>
+<li><b>Ordena los finales igual que la utilidad real</b>: eval(ganar) &gt; eval(empatar) &gt; eval(perder). Esta es la "condición necesaria".</li>
+<li><b>Es rápida</b>. Si tarda más que buscar un nivel más, no sirve.</li>
+<li>En estados no finales está <b>correlacionada con la probabilidad real de ganar</b>.</li>
+</ol>
+<p><b>Paramétrica</b> = suma ponderada de características: <code>eval(s) = w1·f1(s) + w2·f2(s) + … + wn·fn(s)</code>.</p>
+</div>
+<div>
+<h3>Ejemplo de clase: ta-te-ti</h3>
+<p><code>eval(s) = L_X(s) − L_O(s)</code>, donde L_j es la cantidad de líneas ganadoras que todavía son <b>posibles</b> para j (sin fichas del rival).</p>
+<figure>
+<svg viewBox="0 0 400 200" role="img" aria-label="Tablero de ta-te-ti con X en el centro y O en una esquina: X tiene 6 líneas posibles y O tiene 5, eval igual 1.">
+<g stroke="currentColor" stroke-width="3" style="color:var(--ink)"><line x1="70" y1="20" x2="70" y2="180"/><line x1="125" y1="20" x2="125" y2="180"/><line x1="20" y1="70" x2="175" y2="70"/><line x1="20" y1="125" x2="175" y2="125"/></g>
+<g stroke="var(--co)" stroke-width="5" stroke-linecap="round"><line x1="82" y1="82" x2="113" y2="113"/><line x1="113" y1="82" x2="82" y2="113"/></g>
+<circle cx="44" cy="44" r="16" fill="none" stroke="var(--min)" stroke-width="5"/>
+<text x="210" y="60" font-size="16" font-weight="700" style="fill:var(--co)">L_X = 6</text>
+<text x="210" y="84" font-size="13">líneas sin O</text>
+<text x="210" y="122" font-size="16" font-weight="700" style="fill:var(--min)">L_O = 5</text>
+<text x="210" y="146" font-size="13">líneas sin X</text>
+<text x="210" y="184" font-size="17" font-weight="700">eval = 6 − 5 = 1</text>
+</svg>
+</figure>
+<div class="key"><b>Cómo DEMOSTRAR que ordena bien los finales</b>Definila por casos: +M si gana X, 0 si empate, −M si gana O, y w·(L_X − L_O) si no es final, con w &gt; 0 y M &gt; 8w. En los finales vale M &gt; 0 &gt; −M ✔. Como hay 8 líneas, |L_X − L_O| ≤ 8, así que ningún no-final supera una victoria. Es O(1) y está correlacionada.</div>
+<p><b>Mala eval</b>: "cantidad de X en el tablero". Solo depende de cuántos turnos pasaron, no de quién va ganando: no ordena los finales.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ============ ALFA-BETA ============ -->
+<section id="alfabeta" class="band"><div class="in">
+<div class="part">Clase 9 · Tema 5 (no está en las diapos, pero lo pide el obligatorio y cayó en parciales)</div>
+<h2>Poda alfa-beta: el mismo resultado sin mirar todo</h2>
+<div class="two">
+<div>
+<ul>
+<li><b>Propósito</b>: calcular el mismo valor minimax <b>sin explorar ramas que no pueden cambiar la decisión</b>. Así se busca más profundo en el mismo tiempo.</li>
+<li><b>Propiedad fundamental</b>: el valor de la raíz y la jugada elegida son <b>exactamente los mismos</b> que con minimax.</li>
+<li><b>El orden importa</b>: con las mejores jugadas primero explora ≈ b^(m/2) nodos en vez de b^m (el doble de profundidad). Con el peor orden no poda nada.</li>
+</ul>
+<p><b>α</b> = lo mejor que MAX ya tiene asegurado en el camino (arranca −∞, solo sube). <b>β</b> = lo mejor que MIN ya tiene asegurado (arranca +∞, solo baja). <b>Se poda cuando α ≥ β</b>.</p>
+</div>
+<div class="f">def alfabeta(s, prof, α, β):
+  if prof == 0 or esFinal(s): return eval(s)
+  if jugador(s) == MAX:
+    v = -inf
+    for a in acciones(s):
+      v = max(v, alfabeta(suc(s,a), prof-1, α, β))
+      if v >= β: return v     # poda
+      α = max(α, v)
+    return v
+  else:  # MIN
+    v = +inf
+    for a in acciones(s):
+      v = min(v, alfabeta(suc(s,a), prof-1, α, β))
+      if v &lt;= α: return v     # poda
+      β = min(β, v)
+    return v
+# llamada: alfabeta(raíz, prof, -inf, +inf)</div>
+</div>
+<h3>Corrida a mano sobre el mismo árbol del parcial</h3>
+<div class="scroll wide"><svg id="absvg" role="img" aria-label="Árbol de alfa-beta recorrido paso a paso; en el nodo C se podan las hojas 4 y 6."></svg></div>
+<div class="ctrl"><button id="abPrev">Anterior</button><button id="abNext" class="on">Siguiente</button><button id="abReset">Reiniciar</button></div>
+<div class="say" id="abSay" aria-live="polite"></div>
+<div class="legend"><span><i class="sw" style="background:var(--co)"></i>hoja ya mirada</span><span><i class="sw" style="background:var(--line)"></i>todavía no</span><span><i class="sw" style="background:var(--min);opacity:.4"></i>podada (nunca se mira)</span></div>
+<div class="key"><b>¿Sirve alfa-beta con expectimax?</b>Casi no: en un nodo de azar el valor es un promedio, y un hijo sin mirar podría tener un valor enorme que cambie todo. Solo se podría con cotas conocidas de la utilidad. Por eso en el obligatorio Expectimax no tiene poda.</div>
+</div></section>
+
+<!-- ============ ACROBAT ============ -->
+<section id="acrobat" class="band z"><div class="in">
+<div class="part">El obligatorio · Proyecto ACROBAT</div>
+<h2>Acrobot con Q-learning y Dyna-Q: qué hicieron y por qué</h2>
+<div class="two">
+<div>
+<h3>El problema</h3>
+<p>Dos barras que cuelgan de un pivote. <b>Solo la articulación del medio tiene motor</b>, así que no puede subir directo: tiene que <b>balancearse</b> para juntar energía (como un gimnasta en la barra). La meta: levantar la punta por encima de la línea (−cos θ₁ − cos(θ₁+θ₂) &gt; 1).</p>
+<ul>
+<li><b>Estado</b>: 6 números continuos: cos θ₁, sin θ₁, cos θ₂, sin θ₂, velocidad θ̇₁ ∈ [−4π, 4π], velocidad θ̇₂ ∈ [−9π, 9π].</li>
+<li><b>Acciones</b>: 3, torque −1, 0 o +1 en el codo.</li>
+<li><b>Recompensa</b>: −1 por cada paso. Maximizar = llegar en la menor cantidad de pasos. Retorno −142 ≈ 143 pasos.</li>
+<li><b>Fin</b>: llega a la meta (<i>terminated</i>) o a los 700 pasos (<i>truncated</i>). Al azar nunca llega: −700. "Resuelto" según Gymnasium: −100.</li>
+</ul>
+<div class="key"><b>terminated vs truncated (detalle fino del código)</b>Si llegó a la meta, el update usa solo r (no hay futuro). Si se cortó a los 700 pasos <b>no</b> es un final real, así que sigue sumando γ·max Q(s'). Ver <code>actualizar_q</code> en q_learning.py.</div>
+</div>
+<figure>
+<svg viewBox="0 0 400 330" role="img" aria-label="Dibujo del Acrobot: pivote arriba, barra 1 con ángulo theta 1, barra 2 con ángulo theta 2 y motor en el codo; línea de meta arriba.">
+<line x1="30" y1="60" x2="370" y2="60" stroke="var(--ok)" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="370" y="50" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--ok)">meta: punta por encima</text>
+<line x1="200" y1="150" x2="200" y2="290" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="200" y1="150" x2="270" y2="236" stroke="var(--co)" stroke-width="12" stroke-linecap="round"/>
+<line x1="270" y1="236" x2="196" y2="300" stroke="var(--co)" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+<circle cx="200" cy="150" r="9" fill="var(--ink)"/>
+<circle cx="270" cy="236" r="12" fill="var(--min)"/>
+<text x="286" y="232" font-size="13" font-weight="700" style="fill:var(--min)">motor (−1, 0, +1)</text>
+<path d="M200,190 A40,40 0 0 0 225,181" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<text x="208" y="210" font-size="14" font-weight="700">θ₁</text>
+<text x="248" y="282" font-size="14" font-weight="700">θ₂</text>
+<text x="160" y="140" font-size="13">pivote fijo</text>
+<path d="M120,250 C100,220 100,190 120,165" fill="none" stroke="var(--mute)" stroke-width="2"/>
+<text x="40" y="215" font-size="13" style="fill:var(--mute)">se balancea</text>
+</svg>
+<figcaption>Lo que el agente terminó aprendiendo: aplicar el torque en el mismo sentido en que gira la articulación para "bombear" energía.</figcaption>
+</figure>
+</div>
+
+<h3>Tarea 1 · Discretización: cómo convertir números continuos en una fila de la tabla Q</h3>
+<div class="two">
+<div>
+<p>Q-learning tabular necesita estados finitos. Cada variable se parte en <b>bins</b> (intervalos de igual ancho) y la combinación de bins es el estado. Probaron tres cosas:</p>
+<ol>
+<li><b>Qué variables</b>: <b>6D</b> (las 6 tal cual) vs <b>4D</b> (recuperan los ángulos con <code>θ = atan2(sin θ, cos θ)</code> y discretizan θ₁, θ₂, θ̇₁, θ̇₂). En 6D cos y sin describen el mismo ángulo, así que la mayoría de las celdas son combinaciones imposibles.</li>
+<li><b>Cuántos bins</b>: 6, 8, 10, 12, 15 en 4D; 6 y 10 en 6D (10⁶ estados).</li>
+<li><b>Rango de velocidades</b>: midieron que el 99% de los pasos usa menos del 40% del rango oficial. Probaron acotarlo a <b>±6 para θ̇₁ y ±13 para θ̇₂</b>. Lo que se pasa cae en el bin extremo.</li>
+</ol>
+<p><b>Elegido: 4D, rango acotado, 8 bins → 8⁴ = 4.096 estados × 3 acciones.</b></p>
+</div>
+<div>
+<figure>
+<div class="scroll"><svg id="discsvg" viewBox="0 0 440 310" role="img" aria-label="Ejemplo de discretización: cuatro variables continuas caen en bins 4, 2, 5 y 2, que forman el estado 2218."></svg></div>
+<figcaption>Ejemplo hecho con el código real (<code>indice_bin</code>): cada variable cae en un bin de 0 a 7, y los cuatro bins se combinan en un número como si fueran dígitos en base 8.</figcaption>
+</figure>
+<div class="f">s = ((i1·8 + i2)·8 + i3)·8 + i4
+  = ((4·8 + 2)·8 + 5)·8 + 2 = 2218</div>
+</div>
+</div>
+<p><b>Cómo midieron</b>: siempre el mismo Q-learning (α = 0,1, γ = 0,99, ε de 1 a 0,01, 5.000 episodios), 3 semillas por configuración, y al final el agente juega 100 episodios <b>sin explorar</b> (greedy). También guardaron un <b>checkpoint</b> de la tabla cada 250 episodios, porque con α fijo la política final puede saltar mucho (una semilla pasó de −176 a −700 en los últimos 250 episodios).</p>
+<div class="two">
+<div>
+<h3>4D gana a 6D con la misma cantidad de estados</h3>
+<div class="bars" id="b6d"></div>
+<p style="font-size:14px;color:var(--mute)">Barra = pasos promedio para llegar (más corta es mejor). 4D-15 y 6D-6 tienen casi los mismos estados (50.625 vs 46.656): la diferencia la hace cómo está armada la tabla. 4D además aprende más del doble de rápido.</p>
+</div>
+<div class="scroll">
+<h3>Rango oficial vs acotado (4D)</h3>
+<table>
+<tr><th class="n">Bins</th><th class="n">Oficial</th><th class="n">Acotado</th><th class="n">Tabla visitada</th></tr>
+<tr><td class="n">6</td><td class="n">−142,5</td><td class="n">−353,7</td><td class="n">26% / 63%</td></tr>
+<tr class="win"><td class="n">8</td><td class="n">−254,7</td><td class="n">−154,5</td><td class="n">18% / 50%</td></tr>
+<tr><td class="n">10</td><td class="n">−217,2</td><td class="n">−189,9</td><td class="n">14% / 42%</td></tr>
+<tr><td class="n">12</td><td class="n">−215,9</td><td class="n">−264,6</td><td class="n">12% / 35%</td></tr>
+<tr><td class="n">15</td><td class="n">−201,1</td><td class="n">−222,8</td><td class="n">9% / 30%</td></tr>
+</table>
+<p style="font-size:14.5px">¿Por qué 8 acotado y no 6 oficial (−142,5)? En el test final la diferencia no es concluyente, pero con el promedio de los últimos 4 checkpoints (menos ruido) 8 acotado queda primero (−162,6 ± 2,1) y es el más estable; 6 oficial da −195,8 ± 36,3. Además aprende antes (supera −300 hacia el episodio 670 vs 990).</p>
+</div>
+</div>
+
+<h3>Tarea 2 · Q-learning: la configuración final</h3>
+<div class="two">
+<div class="scroll"><table>
+<tr><th>Qué</th><th>Valor y por qué</th></tr>
+<tr><td>Tabla Q</td><td>4.096 × 3, arranca en <b>0</b>. Como todos los valores reales son negativos (−1 por paso), 0 es <b>optimista</b>: lo no probado parece mejor → empuja a explorar.</td></tr>
+<tr><td>α</td><td><b>0,1 fijo</b> (no decae)</td></tr>
+<tr><td>γ</td><td><b>0,99</b>: la meta está a más de 100 pasos, conviene valorar el largo plazo</td></tr>
+<tr><td>ε</td><td>de <b>1 a 0,01 con decaimiento exponencial</b> durante el 60% de los episodios (3.000), después fijo en 0,01</td></tr>
+<tr><td>Episodios</td><td>5.000 (≈ 2,2 min y 1,2 millones de pasos por semilla)</td></tr>
+<tr><td>Desempate</td><td>argmax con desempate al azar (si no, con la tabla en 0 siempre elegiría la acción 0)</td></tr>
+<tr class="win"><td>Resultado</td><td>Modelo <code>modelos/q_learning.pkl</code>: llega a la meta en <b>100/100</b> episodios de test, retorno <b>−142,6</b> (≈ 144 pasos)</td></tr>
+</table></div>
+<div>
+<figure>
+<div class="fig" style="min-height:240px"><svg id="epssvg" role="img" aria-label="Curva de epsilon: baja exponencialmente de 1 a 0,01 hasta el episodio 3000 y después queda plana."></svg></div>
+<figcaption>ε(ep) = 1 · (0,01/1)^(ep/3000) mientras ep &lt; 3000. En el episodio 1.500, ε = 0,1. Mucha exploración al principio, casi nada al final.</figcaption>
+</figure>
+<div class="f">Primer update en Acrobot (Q en 0):
+Q(s,a) ← 0 + 0,1·(−1 + 0,99·0 − 0) = −0,1
+→ esa acción ahora "parece" peor que las no probadas</div>
+</div>
+</div>
+
+<h3>Tarea 3 · Hiperparámetros</h3>
+<p>Barrido de <b>un parámetro a la vez</b> (α ∈ {0,05; 0,1; 0,2; 0,3; 0,5}, γ ∈ {0,95; 0,99; 0,995; 0,999}, decaimiento de ε en 30/60/90%, ε final ∈ {0,01; 0,05; 0,1}) y después una <b>grilla α × γ</b> con los 3 mejores de cada uno. 16 configuraciones, 48 corridas. La métrica se fijó antes: retorno <b>greedy</b> promediado en los <b>últimos 4 checkpoints</b>, 3 semillas; se elige con episodios de <b>validación</b> y se reporta con otros de <b>test</b>.</p>
+<div class="two">
+<div class="bars" id="bhp"></div>
+<div>
+<ul>
+<li><b>α alto empeora</b> (−163 con 0,1 → −251 con 0,5). Causa: cada celda junta estados físicos distintos, así que el mismo (s,a) a veces lleva a una celda y a veces a otra. Con α alto Q sigue a la última muestra y oscila; con α bajo promedia.</li>
+<li><b>γ</b> casi no cambia, salvo 0,999 que es el más inestable.</li>
+<li><b>ε</b>: decaer más rápido (30%) aprende antes pero termina peor; terminar con más exploración (0,05 o 0,1) mete acciones al azar que <b>cortan el balanceo</b>.</li>
+<li>La grilla confirmó la base: la mejor combinación nueva (α = 0,2, γ = 0,95) dio −183,0.</li>
+</ul>
+</div>
+</div>
+
+<h3>Tarea 4 · Dyna-Q: el resultado "sorpresa"</h3>
+<div class="two">
+<div>
+<p>Implementaron Dyna-Q heredando del agente de Q-learning y agregando (e) y (f). Antes lo validaron en el <b>laberinto del libro</b> (ejemplo 8.1): con n = 50 el segundo episodio tarda 38 pasos contra 861 de Q-learning. O sea, la implementación funciona.</p>
+<p>En Acrobot probaron n ∈ {0, 5, 10, 25, 50}: <b>la planificación empeora al agente</b>. Más n = aprende más lento, termina peor y cuesta más (n = 50 hace 76 veces más updates).</p>
+<div class="scroll"><table>
+<tr><th class="n">n</th><th class="n">Test</th><th class="n">Ep. hasta −300</th><th class="n">Updates</th></tr>
+<tr class="win"><td class="n">0 (QL)</td><td class="n">−163,0</td><td class="n">669</td><td class="n">1,2 M</td></tr>
+<tr><td class="n">5</td><td class="n">−212,2</td><td class="n">834</td><td class="n">8,0 M</td></tr>
+<tr><td class="n">10</td><td class="n">−283,2</td><td class="n">1.089</td><td class="n">16,7 M</td></tr>
+<tr><td class="n">25</td><td class="n">−245,7</td><td class="n">1.476</td><td class="n">43,3 M</td></tr>
+<tr><td class="n">50</td><td class="n">−273,2</td><td class="n">1.687</td><td class="n">91,6 M</td></tr>
+</table></div>
+<p>Modelo entregado: <code>modelos/dyna_q.pkl</code> con n = 5 (el mejor n &gt; 0), checkpoint del episodio 4.750: <b>100/100</b> llegadas, retorno <b>−159,8</b>.</p>
+</div>
+<figure>
+<svg viewBox="0 0 460 330" role="img" aria-label="Por qué falla Dyna-Q: la misma celda y acción llevan a celdas distintas; el modelo guarda solo la última y la repite.">
+<defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<text x="10" y="22" font-weight="700" font-size="15">Lo que pasa de verdad</text>
+<rect x="20" y="40" width="110" height="80" rx="10" fill="var(--zone)" stroke="var(--co)" stroke-width="2"/>
+<text x="75" y="70" text-anchor="middle" font-weight="700">celda 2218</text>
+<circle cx="50" cy="96" r="5" fill="var(--co)"/><circle cx="96" cy="92" r="5" fill="var(--min)"/>
+<text x="75" y="138" text-anchor="middle" font-size="12">2 estados físicos distintos</text>
+<g fill="none" stroke-width="2.5"><path d="M135,70 L280,52" stroke="var(--co)" style="color:var(--co)" marker-end="url(#ar5)"/><path d="M135,95 L280,112" stroke="var(--min)" style="color:var(--min)" marker-end="url(#ar5)"/></g>
+<text x="206" y="50" text-anchor="middle" font-size="12" font-weight="600">torque +1</text>
+<rect x="286" y="30" width="110" height="40" rx="8" fill="var(--leaf)" stroke="var(--co)" stroke-width="2"/><text x="341" y="55" text-anchor="middle" font-weight="600">celda 2226</text>
+<rect x="286" y="94" width="110" height="40" rx="8" fill="var(--leaf)" stroke="var(--min)" stroke-width="2"/><text x="341" y="119" text-anchor="middle" font-weight="600">celda 1730</text>
+<text x="10" y="186" font-weight="700" font-size="15">Lo que guarda el modelo (determinístico)</text>
+<rect x="20" y="204" width="200" height="44" rx="8" fill="var(--zone)" stroke="var(--ch)" stroke-width="2"/><text x="120" y="231" text-anchor="middle" font-weight="600">(2218, +1) → 1730</text>
+<text x="240" y="222" font-size="13">solo la última vez</text>
+<text x="240" y="240" font-size="13">y la repite n veces</text>
+<rect x="20" y="266" width="420" height="50" rx="8" fill="var(--min)" fill-opacity=".12" stroke="var(--min)"/>
+<text x="230" y="288" text-anchor="middle" font-weight="700" font-size="14">77% de las veces el s' real ≠ el guardado</text>
+<text x="230" y="306" text-anchor="middle" font-size="13">efecto igual a un α muy alto, que ya empeoraba</text>
+</svg>
+<figcaption>El simulador es determinístico, pero el agente ve <b>celdas</b>, no estados físicos: para él el ambiente parece azaroso. En el laberinto el modelo es exacto y por eso ahí Dyna-Q sí ayuda. (Los números de celda del dibujo son ilustrativos; el 77% es del informe.)</figcaption>
+</figure>
+</div>
+<div class="key"><b>Conclusión ACROBAT en una frase</b>Lo que más influyó fue la discretización (4D + rango acotado). Q-learning llega 100% de las veces con −142,6 (no alcanza −100). Dyna-Q es peor acá porque la discretización hace que el ambiente parezca estocástico y el modelo determinístico del libro deja de ser correcto.</div>
+</div></section>
+
+<!-- ============ COUNTER ============ -->
+<section id="counter" class="band"><div class="in">
+<div class="part">El obligatorio · Proyecto COUNTER</div>
+<h2>Connect Four con captura: Minimax con alfa-beta contra Stratego</h2>
+<div class="two">
+<div>
+<h3>El juego</h3>
+<p>Tablero de 6 × 7. Soltás una ficha en una columna y cae; gana quien hace 4 en línea. Es de 2 jugadores, por turnos, determinístico y de suma cero → minimax aplica.</p>
+<p><b>La regla rara: captura.</b> Si tu ficha nueva deja <b>una</b> ficha rival encerrada entre ella y otra tuya, en horizontal o diagonal, esa ficha pasa a ser tuya (como Othello). Nunca en vertical: según un comentario del código provisto, el que empieza ganaría siempre. Por eso las capturas pesan tanto como las líneas.</p>
+<p>El agente simula jugadas con <code>clone()</code> + <code>add_tile()</code> del tablero provisto, así que respeta la captura sin reimplementarla.</p>
+<p><b>El rival, Stratego</b>: Minimax de profundidad 4 <b>sin poda</b>, código ofuscado (caja negra), ~0,56 s por jugada.</p>
+</div>
+<figure>
+<svg viewBox="0 0 420 250" role="img" aria-label="Ejemplo de captura: amarillo suelta en una celda y la ficha roja entre dos amarillas se vuelve amarilla.">
+<defs><marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<text x="10" y="22" font-weight="700" font-size="14">Antes</text>
+<rect x="10" y="34" width="180" height="70" rx="10" fill="var(--co)"/>
+<circle cx="45" cy="69" r="20" fill="#f5c400"/><circle cx="100" cy="69" r="20" fill="#e4002b"/><circle cx="155" cy="69" r="20" fill="var(--bg)" stroke="#f5c400" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="155" y="125" text-anchor="middle" font-size="13" font-weight="600">cae acá</text>
+<path d="M200,69 L226,69" stroke="var(--ink)" stroke-width="2.5" style="color:var(--ink)" marker-end="url(#ar6)"/>
+<text x="232" y="22" font-weight="700" font-size="14">Después</text>
+<rect x="232" y="34" width="180" height="70" rx="10" fill="var(--co)"/>
+<circle cx="267" cy="69" r="20" fill="#f5c400"/><circle cx="322" cy="69" r="20" fill="#f5c400" stroke="#fff" stroke-width="3"/><circle cx="377" cy="69" r="20" fill="#f5c400"/>
+<text x="322" y="125" text-anchor="middle" font-size="13" font-weight="600">capturada</text>
+<text x="10" y="170" font-size="14">Mismo patrón en las 6 direcciones:</text>
+<text x="10" y="192" font-size="14">← → ↗ ↙ ↖ ↘ (nunca ↑↓)</text>
+<text x="10" y="224" font-size="14">Solo 1 ficha rival por dirección.</text>
+</svg>
+<figcaption>Fila de abajo, columnas 0 a 2. La roja del medio queda encerrada y se vuelve amarilla.</figcaption>
+</figure>
+</div>
+<div class="key"><b>¿Cómo sacar 100 partidas distintas si todos los agentes son determinísticos?</b>Desde el tablero vacío siempre se repetiría la misma partida. Usaron <b>aperturas forzadas</b>: las 2 primeras jugadas se fijan (7 × 7 = 49) y desde la tercera juega cada agente. 49 aperturas + la partida oficial = 50, con cada agente empezando = <b>100 partidas por enfrentamiento</b>.</div>
+
+<h3>Tarea 1a · Minimax y el impacto de la poda alfa-beta</h3>
+<div class="two">
+<div>
+<p>Minimax acotado con la notación de clase (<code>minimax_acotado</code>, <code>jugar_max</code>, <code>jugar_min</code>). Detalles de su implementación:</p>
+<ul>
+<li>Finales valen <b>±1.000.000</b> (0 el empate), muy por encima de cualquier eval. Además suman la profundidad que sobra: <b>prefiere ganar antes y perder lo más tarde posible</b>.</li>
+<li>Probaron dos órdenes: natural (0…6) y <b>centro primero (3, 2, 4, 1, 5, 0, 6)</b>, porque las jugadas del centro suelen ser mejores → se poda antes.</li>
+<li>Verificación: en <b>440 comparaciones</b> (40 posiciones) alfa-beta eligió <b>la misma jugada</b> que minimax sin poda. Es la propiedad fundamental, comprobada.</li>
+</ul>
+</div>
+<div>
+<div class="bars" id="bab"></div>
+<p style="font-size:14px;color:var(--mute)">Nodos visitados por decisión a profundidad 6 (media de 40 posiciones). Tiempo: 13,0 s sin poda vs 0,41 s con poda.</p>
+<div class="scroll"><table>
+<tr><th class="n">Prof.</th><th class="n">Sin poda</th><th class="n">Alfa-beta</th><th class="n">+ centro</th></tr>
+<tr><td class="n">2</td><td class="n">54</td><td class="n">32</td><td class="n">27 (−50%)</td></tr>
+<tr><td class="n">4</td><td class="n">2.202</td><td class="n">437</td><td class="n">285 (−87%)</td></tr>
+<tr><td class="n">6</td><td class="n">85.489</td><td class="n">5.792</td><td class="n">2.771 (−97%)</td></tr>
+<tr><td class="n">8</td><td class="n">sin medir</td><td class="n">66.317</td><td class="n">25.681</td></tr>
+</table></div>
+<p style="font-size:14.5px">En la práctica: con el mismo costo se buscan <b>2 jugadas más</b> (alfa-beta a prof. 6 ≈ minimax sin poda a prof. 4).</p>
+</div>
+</div>
+
+<h3>Tarea 1b · Expectimax y cuál conviene</h3>
+<div class="two">
+<div>
+<p>Expectimax trata al rival como nodo de azar <b>uniforme</b> (1/7 a cada columna legal). No admite poda, siempre recorre todo. Por eso ahí es importante que los finales sean ±1.000.000 y <b>no ±∞</b>: un infinito dominaría cualquier promedio y todas las jugadas valdrían lo mismo.</p>
+<div class="scroll"><table>
+<tr><th>Enfrentamiento (prof. 4)</th><th class="n">Ganadas–perdidas</th><th class="n">s / jugada</th></tr>
+<tr class="win"><td>Minimax vs Stratego</td><td class="n">98–2</td><td class="n">0,045</td></tr>
+<tr><td>Expectimax vs Stratego</td><td class="n">90–10</td><td class="n">0,369</td></tr>
+<tr><td>Minimax vs Aleatorio</td><td class="n">100–0</td><td class="n">0,035</td></tr>
+<tr><td>Expectimax vs Aleatorio</td><td class="n">100–0</td><td class="n">0,378</td></tr>
+<tr class="win"><td>Minimax vs Expectimax</td><td class="n">68–32</td><td class="n"></td></tr>
+</table></div>
+</div>
+<div class="key" style="align-self:center"><b>Por qué gana Minimax (para decirlo con tus palabras)</b>Expectimax supone que el rival juega al azar. Entonces una jugada que le deja al rival <b>una única respuesta ganadora</b> le parece aceptable, porque esa respuesta pesa solo 1/7 en el promedio. Pero Stratego busca a profundidad 4 y, si esa respuesta existe, la encuentra. Minimax supone lo peor y no deja esa puerta abierta. Además es <b>8 veces más barato</b> porque poda. Contra un rival aleatorio (el que Expectimax modela bien) los dos ganan todo.</div>
+</div>
+
+<h3>Tarea 2 · Funciones de evaluación</h3>
+<div class="two">
+<div>
+<p>Como en clase: <code>Eval(s) = Σ wᵢ·fᵢ(s)</code>. Cada característica es <b>(lo mío) − (lo del rival)</b>, contada sobre las <b>69 ventanas</b> de 4 celdas del tablero (24 horizontales, 21 verticales, 24 diagonales):</p>
+<div class="scroll"><table>
+<tr><th>Característica</th><th>Qué mide</th></tr>
+<tr><td>lineas</td><td>ventanas sin fichas del rival (la de ta-te-ti de clase)</td></tr>
+<tr><td>dos</td><td>ventanas con 2 propias y 2 vacías: líneas en construcción</td></tr>
+<tr><td>tres</td><td>ventanas con 3 propias y 1 vacía: <b>amenazas</b></td></tr>
+<tr><td>centro</td><td>cercanía de las fichas a la columna 3 (pesos 0,1,2,3,2,1,0)</td></tr>
+<tr><td>material</td><td>fichas propias − rivales (cambia por las capturas)</td></tr>
+<tr><td>capturas</td><td>fichas rivales que podría capturar con una jugada</td></tr>
+</table></div>
+<p>Compararon <b>12 funciones</b>: simples (una característica), combinadas (agregando de a una) y ponderaciones distintas. Prueba principal: <b>torneo todos contra todos</b> a prof. 4, porque contra Stratego casi todas ganan. También vs Stratego a prof. 4 y a prof. 2 (donde el agente ve menos que el rival y la eval pesa más). 9.000 partidas.</p>
+</div>
+<div>
+<div class="bars" id="bev"></div>
+<p style="font-size:14px;color:var(--mute)">% de puntos en el torneo todos contra todos. Todo queda cerca del 50% porque el que empieza gana el 80%.</p>
+<div class="f" style="font-size:14px">Elegida: completa =
+ 1·dos + 4·tres + 0,5·centro
+ + 1·material + 3·capturas</div>
+<ul style="font-size:15px">
+<li><b>Combinadas &gt; simples.</b> Capturas sola no alcanza (47%), pero sumada a amenazas mejora.</li>
+<li><b>Los pesos importan</b>: completa (54,8%) &gt; pesos iguales (52,0%), porque cada característica tiene otra escala.</li>
+<li><b>La de clase es la peor</b> (40,5%): trata igual una línea vacía que una con 3 fichas y no ve capturas. Vs Stratego a prof. 2 pierde 26 de 100.</li>
+<li>Completa es la única que no pierde contra ninguna otra.</li>
+</ul>
+</div>
+</div>
+
+<h3>Tarea 3 · Experimentación: qué profundidad</h3>
+<div class="two">
+<div class="scroll"><table>
+<tr><th class="n">Prof.</th><th class="n">vs Stratego</th><th class="n">s / jugada</th><th class="n">Nodos</th><th class="n">Torneo</th></tr>
+<tr><td class="n">1</td><td class="n">88–12</td><td class="n">0,002</td><td class="n">8</td><td class="n">28,3%</td></tr>
+<tr><td class="n">2</td><td class="n">98–2</td><td class="n">0,005</td><td class="n">28</td><td class="n">41,2%</td></tr>
+<tr><td class="n">3</td><td class="n">95–5</td><td class="n">0,021</td><td class="n">124</td><td class="n">49,8%</td></tr>
+<tr class="win"><td class="n">4</td><td class="n">99–1</td><td class="n">0,061</td><td class="n">387</td><td class="n">57,2%</td></tr>
+<tr><td class="n">5</td><td class="n">98–2</td><td class="n">0,249</td><td class="n">1.545</td><td class="n">53,2%</td></tr>
+<tr><td class="n">6</td><td class="n">97–3</td><td class="n">0,645</td><td class="n">4.252</td><td class="n">61,3%</td></tr>
+<tr><td class="n">7</td><td class="n">98–2</td><td class="n">2,331</td><td class="n">15.051</td><td class="n">59,0%</td></tr>
+</table></div>
+<div>
+<p>3 pruebas, 6.100 partidas, todas registradas (jugadas, resultado, apertura, quién empezó, nodos y tiempo) en <code>results/experimentacion/*.json</code> y <code>registro_partidas.csv</code>.</p>
+<p><b>Criterio fijado antes de correr</b>: entre las profundidades que no tardan más por jugada que Stratego, la que más gana contra Stratego; si empatan, decide el torneo entre profundidades.</p>
+<ul>
+<li>Contra Stratego la profundidad casi no importa: desde 2 se gana 95–99 de 100. La única derrota a prof. 4 es una apertura forzada que ya está perdida de entrada.</li>
+<li>Cada nivel multiplica los nodos por ≈ 3,5; a prof. 6 ya tarda más que Stratego.</li>
+<li>Con la eval completa se repite la conclusión: Minimax 99–1 vs Stratego, Expectimax 92–8; cara a cara 70–30.</li>
+</ul>
+</div>
+</div>
+<div class="key"><b>El agente final en una frase</b>Minimax con poda alfa-beta, orden centro primero, evaluación completa y profundidad 4 (<code>agentes.agente_final</code>). Gana las 2 partidas oficiales y 99 de 100 con aperturas forzadas contra Stratego, decidiendo en 0,06 s por jugada (Stratego tarda 0,56 s).</div>
+</div></section>
+
+<!-- ============ DEFENSA ============ -->
+<section id="defensa" class="band z"><div class="in">
+<div class="part">Eliminatoria · 14/12/2026 · pregunta dentro del segundo parcial</div>
+<h2>Preguntas de defensa con la respuesta armada</h2>
+<p>La defensa es una pregunta del parcial sobre <b>tu</b> trabajo, y quieren datos concretos. Estas son las que tomaron años anteriores (casi iguales cada año) más las que salen naturalmente de su informe. Abrí cada una, intentá responderla en voz alta primero.</p>
+<details class="q"><summary>¿Cómo discretizaron el espacio de observaciones?</summary><div><p>Q-learning tabular necesita estados finitos, así que partimos cada variable en intervalos de igual ancho. Comparamos 6D (las 6 observaciones tal cual) contra 4D, donde recuperamos los ángulos con atan2(sin, cos) y discretizamos θ₁, θ₂, θ̇₁, θ̇₂. 4D ganó siempre: en 6D cos y sin del mismo ángulo generan muchas celdas imposibles (4D-15 dio −201 contra −414 de 6D-6, con casi los mismos estados). Probamos 6 a 15 bins, y además acotamos el rango de velocidades a ±6 y ±13 porque el 99% de los pasos usaba menos del 40% del rango oficial; así la tabla visitada pasó de 18% a 50% con 8 bins. Elegimos 4D, rango acotado, 8 bins: 4.096 estados, −162,6 ± 2,1 en los últimos 4 checkpoints, el más estable.</p></div></details>
+<details class="q"><summary>¿Qué funciones usaron para el decaimiento de ε y α? ¿Cuál fue más efectiva?</summary><div><p>ε con <b>decaimiento exponencial</b> de 1 a 0,01: ε = 1·(0,01)^(episodio/episodios_decaimiento), durante el 60% de los episodios, y después fijo en 0,01. α lo dejamos <b>fijo en 0,1</b>. Probamos decaer ε en el 30%, 60% y 90% y terminar en 0,01, 0,05 o 0,1: 60% y 0,01 fue lo mejor. Decaer rápido (30%) aprende antes pero termina peor (explora poco); terminar con ε alto mete acciones al azar que cortan el balanceo. Para α probamos 0,05 a 0,5: más alto empeora porque una celda agrupa estados físicos distintos y con α alto Q persigue la última muestra y oscila.</p></div></details>
+<details class="q"><summary>Similitudes y diferencias entre Dyna-Q y Q-learning en sus experimentos</summary><div><p><b>Iguales</b>: misma discretización (4D, acotado, 8 bins), mismos hiperparámetros (α = 0,1, γ = 0,99, ε exponencial 1→0,01 en el 60%), mismo update de Q, misma métrica (greedy, últimos 4 checkpoints, 3 semillas, validación y test). Dyna-Q hereda del agente de Q-learning; con n = 0 son idénticos. <b>Diferencias</b>: Dyna-Q agrega un modelo Modelo(s,a) = (r, s') y n updates simulados por paso; probamos n = 5, 10, 25, 50. Resultado: Dyna-Q fue <b>peor</b> en todo: n = 5 dio −212 vs −163, tardó 834 episodios en llegar a −300 vs 669, e hizo 8 M updates vs 1,2 M. La causa: el modelo supone un ambiente determinístico, pero como vemos celdas y no estados físicos, el 77% de las veces el s' real no coincidía con el guardado; planificar repite esa única muestra y tiene el efecto de un α alto. Lo validamos en el laberinto del libro, donde el modelo es exacto y sí ayuda (38 vs 861 pasos).</p></div></details>
+<details class="q"><summary>¿Cómo evaluaron el rendimiento del agente de Acrobot?</summary><div><p>Con la política <b>greedy</b> (sin acciones al azar), porque el retorno de entrenamiento incluye exploración, y cuánta depende de los mismos parámetros de ε que comparábamos. Guardamos checkpoints de la tabla Q cada 250 episodios y promediamos los <b>últimos 4</b> (4.250 a 5.000), porque con α fijo la política final puede cambiar mucho (una semilla pasó de −176 a −700). 3 semillas por configuración. Elegimos con 100 episodios de validación y reportamos con otros 100 de test que no se usaron para elegir, para no inflar resultados.</p></div></details>
+<details class="q"><summary>¿Por qué Q inicial en 0? ¿Qué es terminated vs truncated?</summary><div><p>La recompensa es −1 por paso, así que todos los Q reales son negativos. Arrancar en 0 es optimista: lo no probado parece mejor que lo probado (que ya bajó a −0,1 tras el primer update) y eso empuja a explorar sin tocar la recompensa. Terminated = llegó a la meta, el objetivo del update es solo r. Truncated = se cortó a los 700 pasos, no es un final real, así que se sigue sumando γ·max Q(s').</p></div></details>
+<details class="q"><summary>Describa las funciones de evaluación experimentadas, con cuál obtuvo los mejores resultados, profundidad, tipo de agente y oponente</summary><div><p>Usamos funciones lineales ponderadas Σ wᵢ·fᵢ con características medidas como mío − del rival sobre las 69 ventanas de 4: lineas (la de clase), dos, tres (amenazas), centro, material y capturas. Probamos 12: simples, combinadas y con pesos distintos, en un torneo todos contra todos a profundidad 4 (100 partidas por par) y contra Stratego a profundidad 4 y 2. La mejor fue <b>completa = dos + 4·tres + 0,5·centro + material + 3·capturas</b>: 54,8% de puntos en el torneo, la única que no pierde contra ninguna, 99–1 contra Stratego a prof. 4 y 98–2 a prof. 2. La de clase fue la peor (40,5%, 74–26 a prof. 2) porque no distingue una línea vacía de una con 3 fichas y no ve capturas. El agente: Minimax con alfa-beta, orden centro primero, profundidad 4. Oponente: Stratego, minimax de profundidad 4 sin poda.</p></div></details>
+<details class="q"><summary>¿Cuál fue el impacto de la poda alfa-beta?</summary><div><p>Elige exactamente la misma jugada (440 de 440 comparaciones) visitando muchos menos nodos: −50% a profundidad 2, −87% a 4 y −97% a 6 con orden centro primero (85.489 → 2.771 nodos, 13 s → 0,41 s). El ahorro crece con la profundidad y el orden centro primero suma poda porque prueba antes las mejores jugadas. En la práctica permite buscar 2 niveles más con el mismo costo.</p></div></details>
+<details class="q"><summary>¿Minimax o Expectimax? ¿Por qué?</summary><div><p>Minimax. Contra Stratego perdió 2 de 100 contra 10 de Expectimax, le ganó cara a cara 68–32 y es 8 veces más rápido. Expectimax modela al rival como uniforme, así que una jugada que deja una única respuesta ganadora al rival pesa solo 1/7 en el promedio; Stratego busca a profundidad 4 y la encuentra. Minimax supone lo peor y tiene poda. Contra un rival aleatorio los dos ganan todo, porque ahí Expectimax sí modela bien al rival.</p></div></details>
+<details class="q"><summary>¿Por qué los finales valen ±1.000.000 y no ±∞? ¿Por qué le suman la profundidad?</summary><div><p>En Expectimax los valores se promedian: un infinito dominaría cualquier promedio y todas las jugadas con alguna derrota posible valdrían −∞, indistinguibles. 1.000.000 está muy por encima de cualquier evaluación heurística, así que igual ordena win &gt; draw &gt; loss (la condición necesaria de una buena eval). Sumar la profundidad restante hace que prefiera ganar antes y perder lo más tarde posible.</p></div></details>
+<details class="q"><summary>¿Qué profundidad eligieron y con qué criterio?</summary><div><p>Profundidad 4, con un criterio fijado antes de correr: entre las profundidades que no tardan más que Stratego por jugada, la que más gana contra Stratego, y si empatan decide el torneo entre profundidades. Prof. 4 ganó 99–1, 57,2% en el torneo, y tarda 0,061 s (9 veces menos que Stratego). Más profundo casi no mejora contra Stratego y a prof. 6 ya tarda más que él; cada nivel multiplica los nodos por ≈ 3,5.</p></div></details>
+<details class="q"><summary>¿Por qué aperturas forzadas?</summary><div><p>Todos los agentes son determinísticos: desde el tablero vacío se jugaría siempre la misma partida. Fijamos las dos primeras jugadas (49 combinaciones) y desde la tercera juega cada uno, más la partida oficial, con cada agente empezando: 100 partidas distintas por enfrentamiento.</p></div></details>
+<details class="q"><summary>¿Cómo usaron IA generativa?</summary><div><p>Claude (Anthropic) vía Claude Code: apoyo en el código de los experimentos, los gráficos y la redacción inicial del informe. Los resultados son de corridas reales del código entregado y los revisamos.</p></div></details>
+</div></section>
+
+<!-- ============ FORMULAS ============ -->
+<section id="formulas" class="band"><div class="in">
+<div class="part">Para la noche antes</div>
+<h2>Hoja de fórmulas</h2>
+<div class="two">
+<div class="f">RETORNO     G_t = r_(t+1) + γ·G_(t+1)   (de atrás p/ adelante)
+MC          V(s) = promedio de los G (first / all visits)
+INCREMENTAL V' = V + 1/(k+1)·(G − V)
+α-MC        V(s) ← V(s) + α·(G − V(s))
+TD(0)       V(s) ← V(s) + α·(r + γ·V(s') − V(s))
+TD(n)       r1 + γr2 + … + γⁿ·V(s_n)     TD(∞) = MC
+Q-LEARNING  Q(s,a) ← Q + α·(r + γ·max Q(s',·) − Q)
+ε-GREEDY    prob ε: al azar; si no: argmax Q(s,·)
+ÓPTIMOS     V*(s) = max_a Q*(s,a)   π*(s) = argmax_a Q*
+MDP con MC  P = #(s,a,s')/#(s,a)    R = Σr/#(s,a,s')
+DYNA-Q      Q-learning + Modelo(s,a)=(r,s') + n updates</div>
+<div class="f">MINIMAX     U si final | max hijos (MAX) | min hijos (MIN)
+EXPECTIMAX  U si final | max (MAX) | Σ π(s,a)·hijo (EXPECT)
+EXPECTIMINI max (agente) | min (rival) | promedio (azar)
+CON PROF.   U si final | eval si d=0 | max/min V(suc, d−1)
+EVAL        w1·f1(s) + … + wn·fn(s)
+BUENA EVAL  1) win > draw > loss  2) rápida
+            3) correlacionada con P(ganar)
+ALFA-BETA   α = mejor de MAX, β = mejor de MIN
+            podar si α ≥ β; mismo resultado que minimax
+            orden perfecto: b^(m/2) nodos</div>
+</div>
+<div class="key"><b>Checklist</b>¿Podés, sin mirar: hacer first-visit y all-visits de unos episodios; estimar P y R; escribir TD(0), α-MC y Q-learning con pseudocódigo; explicar α, γ, ε altos y bajos; resolver un árbol con MAX, MIN y azar; diseñar una eval de 2 características y demostrar que ordena los finales; hacer la poda alfa-beta en un árbol de 3×3; y contar el obligatorio con sus números?</div>
+</div></section>
+
+<script>
+{
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = v => (Math.round(v*100)/100).toString().replace('.', ',').replace('-', '−');
+
+/* ---------- MC stepper ---------- */
+const ep = [['S1','a',1],['S1','c',-1],['S2','b',0],['S1','a',2],['S3','c',1],['S3','b',1],['S5',null,null]];
+const G = new Array(ep.length).fill(0);
+for (let t = ep.length-2; t >= 0; t--) G[t] = ep[t][2] + G[t+1];
+const first = ep.map((e,i) => ep.findIndex(x => x[0] === e[0]) === i);
+let mcK = 0;
+const mcSvg = document.getElementById('mcsvg');
+function mcDraw(){
+  const n = ep.length, gap = 140, x0 = 60, y = 130;
+  let h = '<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker></defs>';
+  for (let i = 0; i < n-1; i++){
+    const xa = x0+i*gap+30, xb = x0+(i+1)*gap-32;
+    h += `<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="var(--mute)" stroke-width="2" marker-end="url(#am)"/>`;
+    const r = ep[i][2]; const rs = (r>0?'+':'')+r;
+    h += `<text x="${(xa+xb)/2}" y="${y-12}" text-anchor="middle" font-size="14" font-weight="600">${ep[i][1]}, ${rs.replace('-','−')}</text>`;
+  }
+  const shown = i => i >= n-1-mcK;
+  for (let i = 0; i < n; i++){
+    const x = x0+i*gap, last = i === n-1, act = shown(i) && mcK>0 && i === n-1-mcK;
+    const fill = last ? 'var(--leaf)' : (shown(i) ? (first[i] ? 'var(--co)' : 'var(--mute)') : 'var(--zone)');
+    const tc = (!last && shown(i)) ? '#fff' : 'var(--ink)';
+    h += `<circle cx="${x}" cy="${y}" r="30" fill="${fill}" stroke="${act?'var(--min)':'var(--line)'}" stroke-width="${act?4:2}"/>`;
+    h += `<text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" style="fill:${tc}">${ep[i][0]}</text>`;
+    h += `<text x="${x}" y="${y+56}" text-anchor="middle" font-size="12" style="fill:var(--mute)">t = ${i}</text>`;
+    if (shown(i)) h += `<text x="${x}" y="${y-56}" text-anchor="middle" font-size="18" font-weight="700" style="fill:${act?'var(--min)':'var(--co)'}">G = ${fmt(G[i])}</text>`;
+  }
+  h += `<text x="${x0+(n-1)*gap}" y="${y+80}" text-anchor="middle" font-size="12" style="fill:var(--mute)">final</text>`;
+  mcSvg.innerHTML = h;
+  const say = document.getElementById('mcSay');
+  if (mcK === 0) say.innerHTML = 'Arrancamos por el <b>final</b>: S5 es terminal, así que su G vale 0 (no se evalúa). Apretá Siguiente.';
+  else if (mcK >= n) say.innerHTML = 'Listo. Para <b>first-visit</b> tomás de cada estado el G de su primera aparición (azules): S1 = 4, S2 = 4, S3 = 2. Para <b>all-visits</b> tomás todos: S1 = 4, 3, 4 · S2 = 4 · S3 = 2, 1. Después juntás con E2 y E3 y promediás (tabla de abajo).';
+  else {
+    const t = n-1-mcK, r = ep[t][2];
+    say.innerHTML = `t = ${t}, estado <b>${ep[t][0]}</b>: G = r + γ·G_siguiente = ${fmt(r)} + 1·${fmt(G[t+1])} = <b>${fmt(G[t])}</b>. ` + (first[t] ? 'Es la <b>primera visita</b> de ' + ep[t][0] + ' en el episodio.' : 'Es una <b>visita repetida</b>: ' + ep[t][0] + ' aparece antes, en t = ' + ep.findIndex(x=>x[0]===ep[t][0]) + '. Solo cuenta en all-visits.');
+  }
+}
+document.getElementById('mcNext').onclick = () => { if (mcK < ep.length) { mcK++; mcDraw(); } };
+document.getElementById('mcPrev').onclick = () => { if (mcK > 0) { mcK--; mcDraw(); } };
+document.getElementById('mcReset').onclick = () => { mcK = 0; mcDraw(); };
+mcDraw();
+
+/* ---------- Generic game tree ---------- */
+function solve(n){
+  if (!n.kids) return n.val;
+  const v = n.kids.map(solve);
+  if (n.t === 'max') { n.val = Math.max(...v); n.best = v.indexOf(n.val); }
+  else if (n.t === 'min') { n.val = Math.min(...v); n.best = v.indexOf(n.val); }
+  else { n.val = n.kids.reduce((s,k,i) => s + k.p*v[i], 0); n.best = -1; }
+  return n.val;
+}
+function leaves(n){ return n.kids ? n.kids.reduce((s,k)=>s+leaves(k),0) : 1; }
+function depth(n){ return n.kids ? 1+Math.max(...n.kids.map(depth)) : 0; }
+function drawTree(svg, root, o){
+  o = o || {};
+  const L = leaves(root), D = depth(root), lw = o.lw || 70, lv = o.lv || 105;
+  const W = Math.max(L*lw + 40, 420), H = D*lv + 120;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let edges = '', nodes = '', idx = 0;
+  function place(n, d){
+    n.y = 50 + d*lv;
+    if (!n.kids){ n.x = 20 + lw/2 + idx*lw; idx++; return; }
+    n.kids.forEach(k => place(k, d+1));
+    n.x = (n.kids[0].x + n.kids[n.kids.length-1].x)/2;
+  }
+  place(root, 0);
+  function walk(n, onPath){
+    if (n.kids) n.kids.forEach((k,i) => {
+      const hl = onPath && (n.best === i || n.t === 'chance');
+      const dim = k.pruned;
+      edges += `<line x1="${n.x}" y1="${n.y+20}" x2="${k.x}" y2="${k.y-22}" stroke="${hl?'var(--co)':'var(--line)'}" stroke-width="${hl?4:2}" ${dim?'stroke-dasharray="5 5" opacity=".5"':''}/>`;
+      const lab = k.p !== undefined ? (o.plab ? o.plab(k.p) : k.p) : (k.a || '');
+      if (lab !== '') edges += `<text x="${(n.x+k.x)/2 + (k.x<n.x?-8:k.x>n.x?8:10)}" y="${(n.y+k.y)/2+2}" text-anchor="${k.x<n.x?'end':k.x>n.x?'start':'start'}" font-size="13" font-weight="600" style="fill:var(--mute)">${lab}</text>`;
+      walk(k, hl && n.t !== 'chance' ? true : (n.t === 'chance' && onPath));
+    });
+    const col = n.t === 'max' ? 'var(--co)' : n.t === 'min' ? 'var(--min)' : n.t === 'chance' ? 'var(--ch)' : 'var(--leaf)';
+    const op = n.pruned ? ' opacity=".35"' : '';
+    if (n.t === 'max') nodes += `<polygon points="${n.x},${n.y-24} ${n.x+26},${n.y+20} ${n.x-26},${n.y+20}" fill="${col}"${op}/>`;
+    else if (n.t === 'min') nodes += `<polygon points="${n.x-26},${n.y-20} ${n.x+26},${n.y-20} ${n.x},${n.y+24}" fill="${col}"${op}/>`;
+    else if (n.t === 'chance') nodes += `<circle cx="${n.x}" cy="${n.y}" r="22" fill="${col}"${op}/>`;
+    else nodes += `<rect x="${n.x-24}" y="${n.y-18}" width="48" height="36" rx="7" fill="${n.seen===false?'var(--zone)':n.seen?'var(--co)':col}" stroke="${n.pruned?'var(--min)':'var(--mute)'}" stroke-width="2"${op}/>`;
+    const txt = n.show !== undefined ? n.show : (n.val !== undefined ? fmt(n.val) : '');
+    const tcol = (n.t && n.t !== 'leaf') || n.seen ? '#fff' : 'var(--ink)';
+    const ty = n.t === 'max' ? n.y+12 : n.t === 'min' ? n.y : n.y+5;
+    nodes += `<text x="${n.x}" y="${ty}" text-anchor="middle" font-size="${n.kids?13:14}" font-weight="700" style="fill:${tcol}"${op}>${txt}</text>`;
+    if (n.name) nodes += `<text x="${n.x + (n.kids?32:0)}" y="${n.kids ? n.y-14 : n.y+38}" text-anchor="${n.kids?'start':'middle'}" font-size="13" font-weight="700">${n.name}</text>`;
+    if (n.note) nodes += `<text x="${n.x+32}" y="${n.y+8}" font-size="12.5" font-weight="600" style="fill:var(--ch)">${n.note}</text>`;
+  }
+  walk(root, true);
+  svg.innerHTML = edges + nodes;
+}
+
+/* ---------- Boxes ---------- */
+function boxTree(t){
+  const mk = (nm, a, b) => ({t, name:nm, a:'caja '+nm, kids:[{t:'leaf',val:a,p:t==='chance'?0.5:undefined},{t:'leaf',val:b,p:t==='chance'?0.5:undefined}]});
+  return {t:'max', kids:[mk('A',-50,50), mk('B',1,3), mk('C',-5,15)]};
+}
+const boxSvg = document.getElementById('boxsvg');
+function boxDraw(mode){
+  const r = boxTree(mode === 'min' ? 'min' : 'chance'); solve(r);
+  drawTree(boxSvg, r, {lw:90, plab:()=> '½'});
+  document.getElementById('bxMin').classList.toggle('on', mode==='min');
+  document.getElementById('bxExp').classList.toggle('on', mode!=='min');
+  document.getElementById('bxSay').innerHTML = mode === 'min'
+    ? '<b>Minimax</b>: el rival elige siempre lo peor para vos. A = min(−50, 50) = −50 · B = min(1, 3) = 1 · C = min(−5, 15) = −5. Raíz = max(−50, 1, −5) = <b>1 → elegís la caja B</b>. Es la opción "segura".'
+    : '<b>Expectimax</b>: el rival elige al azar (½ y ½), entonces promediás. A = ½·(−50) + ½·50 = 0 · B = ½·1 + ½·3 = 2 · C = ½·(−5) + ½·15 = 5. Raíz = max(0, 2, 5) = <b>5 → elegís la caja C</b>. ¡Otra decisión!';
+}
+document.getElementById('bxMin').onclick = () => boxDraw('min');
+document.getElementById('bxExp').onclick = () => boxDraw('exp');
+boxDraw('min');
+
+/* ---------- Minimax exercise ---------- */
+const mmT = () => ({t:'max', name:'A', kids:[
+  {t:'min', name:'B', a:'a1', kids:[3,12,8].map((v,i)=>({t:'leaf',val:v,a:'b'+(i+1)}))},
+  {t:'min', name:'C', a:'a2', kids:[2,4,6].map((v,i)=>({t:'leaf',val:v,a:'c'+(i+1)}))},
+  {t:'min', name:'D', a:'a3', kids:[14,5,2].map((v,i)=>({t:'leaf',val:v,a:'d'+(i+1)}))}]});
+const mm = mmT(); solve(mm); drawTree(document.getElementById('mmsvg'), mm, {lw:72});
+
+/* ---------- Expectiminimax thief ---------- */
+const L = v => ({t:'leaf', val:v});
+const ex = {t:'max', name:'Ladrón', kids:[
+  {t:'chance', name:'Sala A', a:'', kids:[{t:'min',name:'A1',p:.5,kids:[1000,500,-100].map(L)},{t:'min',name:'A2',p:.5,kids:[200,800].map(L)}]},
+  {t:'min', name:'Sala B', kids:[10,50,100,-200].map(L)},
+  {t:'chance', name:'Sala C', kids:[{t:'min',name:'C1',p:.25,kids:[-50,300].map(L)},{t:'min',name:'C2',p:.5,kids:[0,1000,-500].map(L)},{t:'min',name:'C3',p:.25,kids:[700,700,700].map(L)}]}]};
+solve(ex);
+drawTree(document.getElementById('exsvg'), ex, {lw:62, lv:100, plab:p => p===.5?'½':'¼'});
+
+/* ---------- Alpha-beta stepper ---------- */
+const abSteps = [
+  {say:'Arranca en la raíz A (MAX) con <b>α = −∞, β = +∞</b>. Bajamos al primer hijo, B (MIN), que hereda esos α y β.', seen:[], notes:{A:'α=−∞ β=+∞'}, vals:{}},
+  {say:'B mira su primera hoja: <b>3</b>. Como B es MIN, B ≤ 3, entonces en B: <b>β = 3</b>. ¿α ≥ β? −∞ ≥ 3 no, sigo.', seen:['b1'], notes:{A:'α=−∞ β=+∞', B:'α=−∞ β=3'}, vals:{B:'≤3'}},
+  {say:'B mira <b>12</b>: min(3, 12) = 3, no cambia nada. Sigo.', seen:['b1','b2'], notes:{A:'α=−∞ β=+∞', B:'α=−∞ β=3'}, vals:{B:'≤3'}},
+  {say:'B mira <b>8</b>: min(3, 8) = 3. B terminó: <b>B = 3</b>. Vuelvo a A: MAX ya tiene asegurado al menos 3, así que <b>α = 3</b>.', seen:['b1','b2','b3'], notes:{A:'α=3 β=+∞'}, vals:{B:'3', A:'≥3'}},
+  {say:'Bajo a C (MIN) con <b>α = 3</b>. C mira <b>2</b>: C ≤ 2. Ahora β = 2 y <b>α = 3 ≥ β = 2 → PODA</b>. A nunca va a elegir C (ya tiene 3, y C da 2 o menos), así que <b>4 y 6 no se miran</b>.', seen:['b1','b2','b3','c1'], pruned:['c2','c3'], notes:{A:'α=3 β=+∞', C:'α=3 β=2 ✂'}, vals:{B:'3', A:'≥3', C:'≤2'}},
+  {say:'Bajo a D (MIN) con α = 3. Mira <b>14</b>: D ≤ 14, β = 14. 3 ≥ 14 no, sigo.', seen:['b1','b2','b3','c1','d1'], pruned:['c2','c3'], notes:{A:'α=3 β=+∞', D:'α=3 β=14'}, vals:{B:'3', A:'≥3', C:'≤2', D:'≤14'}},
+  {say:'D mira <b>5</b>: D ≤ 5, β = 5. 3 ≥ 5 no, sigo.', seen:['b1','b2','b3','c1','d1','d2'], pruned:['c2','c3'], notes:{A:'α=3 β=+∞', D:'α=3 β=5'}, vals:{B:'3', A:'≥3', C:'≤2', D:'≤5'}},
+  {say:'D mira <b>2</b>: <b>D = 2</b> (y 3 ≥ 2 podaría, pero ya no quedan hijos). Si las hojas de D hubieran estado al revés (2 primero), se podaban 14 y 5: <b>el orden importa</b>.', seen:['b1','b2','b3','c1','d1','d2','d3'], pruned:['c2','c3'], notes:{A:'α=3 β=+∞', D:'α=3 β=2'}, vals:{B:'3', A:'≥3', C:'≤2', D:'2'}},
+  {say:'A = max(3, ≤2, 2) = <b>3 → elige a1</b>. Mismo valor y misma jugada que minimax completo, pero miró <b>7 de 9 hojas</b>. Esa es la propiedad fundamental.', seen:['b1','b2','b3','c1','d1','d2','d3'], pruned:['c2','c3'], notes:{}, vals:{B:'3', A:'3', C:'≤2', D:'2'}, done:true}
+];
+let abK = 0;
+function abDraw(){
+  const s = abSteps[abK];
+  const mk = (nm, a, vs) => ({t:'min', name:nm, a, show:s.vals[nm]||'?', note:s.notes[nm], kids:vs.map((v,i)=>{
+    const id = nm.toLowerCase()+(i+1), pr = (s.pruned||[]).includes(id), sn = s.seen.includes(id);
+    return {t:'leaf', val:v, a:id, seen:sn?true:false, pruned:pr, show:String(v)};})});
+  const r = {t:'max', name:'A', show:s.vals.A||'?', note:s.notes.A, kids:[mk('B','a1',[3,12,8]), mk('C','a2',[2,4,6]), mk('D','a3',[14,5,2])]};
+  r.best = s.done ? 0 : -2; r.kids.forEach(k => k.best = -2);
+  if (s.done) { r.kids[0].best = 0; }
+  drawTree(document.getElementById('absvg'), r, {lw:72});
+  document.getElementById('abSay').innerHTML = `<b>Paso ${abK+1} de ${abSteps.length}.</b> ` + s.say;
+}
+document.getElementById('abNext').onclick = () => { if (abK < abSteps.length-1){ abK++; abDraw(); } };
+document.getElementById('abPrev').onclick = () => { if (abK > 0){ abK--; abDraw(); } };
+document.getElementById('abReset').onclick = () => { abK = 0; abDraw(); };
+abDraw();
+
+/* ---------- Discretization drawing ---------- */
+const vars = [['θ₁', 0.5, -Math.PI, Math.PI], ['θ₂', -1.0, -Math.PI, Math.PI], ['θ̇₁', 2.0, -6, 6], ['θ̇₂', -5.0, -13, 13]];
+let dh = '';
+vars.forEach((v,j) => {
+  const y = 20 + j*58, x0 = 70, w = 300, b = 8;
+  const i = Math.min(Math.max(Math.floor((v[1]-v[2])/(v[3]-v[2])*b),0),b-1);
+  dh += `<text x="10" y="${y+20}" font-size="15" font-weight="700">${v[0]} = ${fmt(v[1])}</text>`;
+  for (let k = 0; k < b; k++) dh += `<rect x="${x0+k*w/b+ (j?0:0)+ 20}" y="${y}" width="${w/b-3}" height="30" rx="4" fill="${k===i?'var(--co)':'var(--zone)'}" stroke="var(--line)"/><text x="${x0+20+k*w/b+w/b/2-1.5}" y="${y+20}" text-anchor="middle" font-size="12" font-weight="600" style="fill:${k===i?'#fff':'var(--mute)'}">${k}</text>`;
+  dh += `<text x="${x0+20+w+8}" y="${y+20}" font-size="14" font-weight="700" style="fill:var(--co)">→ ${i}</text>`;
+});
+dh += `<text x="10" y="270" font-size="13.5" style="fill:var(--mute)">Rangos: θ en [−π, π], θ̇₁ en [−6, 6], θ̇₂ en [−13, 13]</text><text x="10" y="296" font-size="15" font-weight="700">Bins (4, 2, 5, 2) → estado 2218 de 4.096</text>`;
+document.getElementById('discsvg').innerHTML = dh;
+
+/* ---------- Epsilon curve ---------- */
+const es = document.getElementById('epssvg');
+function epsDraw(){
+  const W = es.clientWidth || 400, H = es.clientHeight || 240, m = {l:44, r:14, t:14, b:34};
+  const x = e => m.l + e/5000*(W-m.l-m.r), y = v => m.t + (1-v)*(H-m.t-m.b);
+  let p = '';
+  for (let e = 0; e <= 5000; e += 50){ const v = e < 3000 ? Math.pow(0.01, e/3000) : 0.01; p += (e?'L':'M') + x(e).toFixed(1) + ',' + y(v).toFixed(1); }
+  let h = `<line x1="${m.l}" y1="${y(0)}" x2="${W-m.r}" y2="${y(0)}" stroke="var(--line)"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${y(0)}" stroke="var(--line)"/>`;
+  h += `<line x1="${x(3000)}" y1="${m.t}" x2="${x(3000)}" y2="${y(0)}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+  h += `<path d="${p}" fill="none" stroke="var(--co)" stroke-width="3"/>`;
+  h += `<circle cx="${x(1500)}" cy="${y(0.1)}" r="5" fill="var(--min)"/><text x="${x(1500)+10}" y="${y(0.1)-8}" font-size="13" font-weight="600">ep 1.500: ε = 0,1</text>`;
+  h += `<text x="${m.l-6}" y="${y(1)+5}" text-anchor="end" font-size="13">1</text><text x="${m.l-6}" y="${y(0)+4}" text-anchor="end" font-size="13">0</text>`;
+  [0,3000,5000].forEach(e => h += `<text x="${x(e)}" y="${H-10}" text-anchor="middle" font-size="13">${e.toLocaleString('es')}</text>`);
+  h += `<text x="${W-m.r}" y="${y(0.01)-10}" text-anchor="end" font-size="13" style="fill:var(--mute)">fijo en 0,01</text><text x="${x(3000)-6}" y="${m.t+14}" text-anchor="end" font-size="13" style="fill:var(--mute)">60% de los episodios</text>`;
+  es.innerHTML = h;
+}
+const epsRO = new ResizeObserver(epsDraw); epsRO.observe(es);
+
+/* ---------- Bars ---------- */
+function bars(id, rows, max, sfx){
+  document.getElementById(id).innerHTML = rows.map(r => `<div class="bar${r[2]?' best':''}"><span>${r[0]}</span><div class="t"><i style="width:${Math.max(2,Math.abs(r[1])/max*100)}%"></i></div><span class="v">${typeof r[1]==='number' ? (r[3]||fmt(r[1])) : r[1]}${sfx||''}</span></div>`).join('');
+}
+bars('b6d', [['4D, 6 bins (1.296)',-142.5,true],['4D, 15 bins (50.625)',-201.1],['6D, 10 bins (10⁶)',-277.6],['6D, 6 bins (46.656)',-414.1]], 700);
+bars('bhp', [['Base α=0,1 γ=0,99',-163.0,true],['α = 0,05',-187.2],['α = 0,2',-204.0],['α = 0,5',-254.4],['γ = 0,995',-181.0],['γ = 0,999',-203.9],['ε decae en 30%',-185.7],['ε final 0,1',-192.0]], 300);
+bars('bab', [['Sin poda',85489,false,'85.489'],['Alfa-beta',5792,false,'5.792'],['+ centro primero',2771,true,'2.771']], 85489);
+bars('bev', [['completa',54.8,true,'54,8%'],['completa material×3',52.9,false,'52,9%'],['pesos iguales',52.0,false,'52,0%'],['amenazas+capturas',51.6,false,'51,6%'],['amenazas',49.8,false,'49,8%'],['capturas',47.0,false,'47,0%'],['clase (líneas)',40.5,false,'40,5%']], 60);
+}
+</script>
+</body>
+</html>
